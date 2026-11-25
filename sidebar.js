@@ -211,6 +211,7 @@
     block.dataset.zoneId = zone.id;
     const header = el('button', 'ql-zone-header');
     header.type = 'button';
+    header.title = zone.label;
     header.setAttribute('aria-controls', 'ql-zone-' + zone.id);
     header.setAttribute('aria-expanded', 'false');
     const chevron = el('span', 'ql-chevron');
