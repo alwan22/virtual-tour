@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { legacyEntries } from '../build/legacy-tour.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+let files = 0;
+let bytes = 0;
+async function compare(relative) {
+  const original = resolve(root, relative);
+  if ((await stat(original)).isDirectory()) {
+    for (const entry of await readdir(original)) await compare(relative + '/' + entry);
+    return;
+  }
+  const source = await readFile(original);
+  const output = await readFile(resolve(root, 'dist/tour', relative));
+  assert.ok(source.equals(output), 'Engine asset changed during build: ' + relative);
+  files++;
+  bytes += source.length;
+}
+for (const entry of legacyEntries) await compare(entry);
+assert.deepEqual(await readFile(resolve(root, 'dist/index.htm')), await readFile(resolve(root, 'dist/index.html')));
+const shell = await readFile(resolve(root, 'dist/index.html'), 'utf8');
+assert.ok(shell.includes('id="root"'));
+assert.ok(!shell.includes('src="script.js'), 'Legacy engine must run only inside the iframe');
+console.log('Verified ' + files + ' unchanged engine files (' + Math.round(bytes / 1024 / 1024) + ' MiB), plus index.htm compatibility.');

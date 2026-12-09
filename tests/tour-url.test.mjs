@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createTourUrl } from '../src/tour-url.mjs';
+
+test('forwards initial query and hash without re-encoding scene names', () => {
+  assert.equal(
+    createTourUrl('https://example.test/index.html?media-name=Living%20Room#yaw=-52&pitch=-2', '/'),
+    'https://example.test/tour/index.htm?media-name=Living%20Room#yaw=-52&pitch=-2',
+  );
+});
+test('supports hosting in a subdirectory', () => {
+  assert.equal(createTourUrl('https://example.test/arcadia-tour/index.htm?skip-loading#media=29'),
+    'https://example.test/arcadia-tour/tour/index.htm?skip-loading#media=29');
+});
+test('supports a directory entry URL and a configured asset base', () => {
+  assert.equal(createTourUrl('https://example.test/arcadia-tour/'),
+    'https://example.test/arcadia-tour/tour/index.htm');
+  assert.equal(createTourUrl('http://127.0.0.1:5173/?media-index=32', '/'),
+    'http://127.0.0.1:5173/tour/index.htm?media-index=32');
+});
