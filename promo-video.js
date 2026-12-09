@@ -14,7 +14,10 @@
     youtubePlayer = new window.YT.Player(video, {
       events: {
         onReady: function (event) {
-          if (dialog.open && event.target === youtubePlayer) event.target.setVolume(50);
+          if (!dialog.open || event.target !== youtubePlayer) return;
+          event.target.setVolume(50);
+          event.target.unMute();
+          event.target.playVideo();
         },
         onStateChange: function (event) {
           // Ignore callbacks from a previous opening of the popup.
@@ -55,6 +58,7 @@
     // Load YouTube only when opened, after the curtain has finished.
     var embedUrl = new URL(video.dataset.src);
     embedUrl.searchParams.set('enablejsapi', '1');
+    embedUrl.searchParams.set('mute', '0');
     embedUrl.searchParams.set('origin', location.origin);
     video.src = embedUrl.href;
     connectYouTubeAPI();

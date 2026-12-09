@@ -390,13 +390,16 @@
 
   // Existing project dialogs are retained and restyled, not replaced by links.
   function showMap(body) {
-    const note = el('p', 'ql-explore-note');
-    note.innerHTML = '<strong>Atlas Arcadia Ledug</strong><br>Jl. Senopati No. 22 Dukuhwaluh, Kec. Kembaran, Kab. Banyumas, Jawa Tengah';
-    body.appendChild(note);
+    const close = el('button', 'ql-map-close');
+    close.type = 'button';
+    close.autofocus = true;
+    close.setAttribute('aria-label', 'Tutup peta lokasi');
+    close.innerHTML = icons.close;
+    close.addEventListener('click', () => body.closest('dialog').close());
+    body.appendChild(close);
 
-    const directUrl = config.directMapUrl || 'https://www.google.com/maps/search/?api=1&query=ATLAS+ARCADIA+LEDUG';
+    const directUrl = urlIfSafe(config.directMapUrl) || 'https://www.google.com/maps/search/?api=1&query=ATLAS+ARCADIA+LEDUG';
     const embedUrl = urlIfSafe(config.mapUrl);
-
     if (embedUrl) {
       const map = el('iframe', 'ql-location-map');
       map.title = 'Peta lokasi Atlas Arcadia';
@@ -405,15 +408,22 @@
       map.allowFullscreen = true;
       map.src = embedUrl;
       body.appendChild(map);
+    } else {
+      body.appendChild(el('p', 'ql-explore-note', 'Gunakan tombol Google Maps untuk melihat lokasi.'));
     }
 
+    const footer = el('div', 'ql-map-footer');
+    const note = el('p', 'ql-map-address');
+    note.innerHTML = '<strong>Atlas Arcadia Ledug</strong><br>Jl. Senopati No. 22 Dukuhwaluh, Kec. Kembaran, Kab. Banyumas, Jawa Tengah';
+    footer.appendChild(note);
     const actions = el('div', 'ql-map-actions');
     const link = el('a', 'ql-download-btn', 'Buka di Google Maps ↗');
     link.href = directUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     actions.appendChild(link);
-    body.appendChild(actions);
+    footer.appendChild(actions);
+    body.appendChild(footer);
   }
 
   function showVideo(body) {
@@ -483,11 +493,17 @@
     const title = get('ql-explore-title');
     const body = dialog.querySelector('.ql-modal-body');
     let disposeContent = null;
+    dialog.addEventListener('click', (event) => {
+      if (!dialog.classList.contains('has-location-map') || event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
     dialog.addEventListener('close', () => {
       if (disposeContent) disposeContent();
       disposeContent = null;
       body.replaceChildren();
-      dialog.classList.remove('has-brochure-gallery');
+      dialog.classList.remove('has-brochure-gallery', 'has-location-map');
       if (mobileQuery.matches && !isOpen) focusElement(get('ql-sidebar-toggle'));
     });
 
@@ -497,6 +513,7 @@
       disposeContent = null;
       body.replaceChildren();
       dialog.classList.toggle('has-brochure-gallery', renderer === showBrochure);
+      dialog.classList.toggle('has-location-map', renderer === showMap);
       disposeContent = renderer(body);
       if (mobileQuery.matches) setOpen(false, { focus: false });
       dialog.showModal();

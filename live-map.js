@@ -187,7 +187,7 @@
     if (!collapsed) update();
   }
   renderDestinations();
-  setCollapsed(window.matchMedia('(max-width: 640px)').matches);
+  setCollapsed(true);
   toggle.addEventListener('click', function () { setCollapsed(!content.hidden); });
   if (sizeToggle) {
     sizeToggle.addEventListener('click', function () {
