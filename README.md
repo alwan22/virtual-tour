@@ -54,6 +54,6 @@ jalankan build ulang. Jika menambahkan berkas JavaScript/CSS mesin baru pada
 root proyek, tambahkan juga namanya ke legacyEntries di build/legacy-tour.mjs.
 Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
 
-Tahap ini tidak memindahkan antarmuka ke React dan tidak memuat library 3DVista
+Tahap ini tidak memindahkan antarmuka ke React dan tidak memuat library panorama engine
 melalui bundler. Iframe dipertahankan saat React melakukan render ulang.
 Migrasi sidebar/modal dan penghubung perintah React–mesin menjadi tahap berikutnya.
