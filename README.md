@@ -1,6 +1,6 @@
 # Atlas Arcadia — React shell, tahap pertama
 
-React + Vite membungkus virtual tour 3DVista melalui iframe dari origin yang sama.
+React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
 Sidebar, peta aktif, video YouTube, galeri brosur, hotspot, audio, dan sequence
 kamera masih sepenuhnya dikelola mesin lama di dalam iframe.
 
