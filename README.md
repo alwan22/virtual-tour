@@ -1,8 +1,8 @@
-# Atlas Arcadia — React shell, sidebar dan modal, tahap ketiga
+# Atlas Arcadia — React shell dan antarmuka tur, tahap keempat
 
 React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
-Sidebar, video promosi, Map Lokasi dan galeri e-brosur kini berupa komponen React.
-Peta aktif, hotspot, audio panorama dan sequence kamera tetap dikelola mesin tur.
+Sidebar, modal, peta live dan kontrol panorama kini berupa komponen React.
+Panorama, hotspot, audio panorama dan sequence kamera tetap memakai mesin tur.
 
 ## Menjalankan
 
@@ -62,9 +62,9 @@ Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
   event mesin serta polling ringan untuk perpindahan melalui hotspot.
 - Sidebar memakai React portal ke root khusus di dokumen iframe yang sama origin. Ini
   mempertahankan CSS, fokus modal, fullscreen, preloader dan urutan layer tur.
-- Cangkang menambahkan atlas-ui=react-modals pada URL iframe. sidebar.js
-  dalam mode ini hanya menyediakan kontrol panorama. Sidebar dan modal dikelola
-  React tanpa membuat salinan antarmuka lama.
+- Cangkang menambahkan atlas-ui=react-controls pada URL iframe. sidebar.js
+  hanya menyerahkan sumber video dan kesiapan dokumen kepada React. Seluruh
+  antarmuka tur dikelola React tanpa membuat salinan antarmuka lama.
 - Buka /tour/index.htm langsung tanpa parameter tersebut untuk sidebar lama.
   Mulai Tur.cmd dan sumber index.htm juga tetap mendukung antarmuka lama.
 - Sidebar hanya menandai spot aktif setelah bridge mengonfirmasi panorama.
@@ -91,8 +91,27 @@ Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
   swipe, pinch zoom dan drag saat diperbesar; keyboard mendukung panah, +, -, 0.
 - Langsung membuka /tour/index.htm tanpa atlas-ui mempertahankan modal lama.
   Mode atlas-ui=react-sidebar dari tahap kedua juga tetap didukung.
-- Kontrol audio/fullscreen/giroskop dan live map tetap dikelola kode lama.
+- Mode atlas-ui=react-modals dari tahap ketiga tetap mempertahankan kontrol
+  dan peta versi lama; mode cangkang saat ini menggunakan React untuk semuanya.
 
 Player YouTube mematuhi kebijakan autoplay browser. Bila autoplay bersuara
 belum diizinkan, tombol Play bawaan tetap tersedia dan gate tur tetap terkunci
 sampai video ditutup atau selesai.
+
+## Peta live dan kontrol React
+
+- LiveMap.jsx mengelola status collapsed (default), lokasi aktif, pin tujuan,
+  marker, arah pandang dan feedback navigasi. Geometri, offset pin, koreksi yaw
+  dan SVG denah dipertahankan. Interior dipetakan ke gedungnya, aerial tanpa marker.
+- live-map-model.mjs mengikuti panorama aktual setiap 80 ms dan event mesin.
+  Peta collapsed tidak merender ulang hanya karena yaw berubah. Heading melintasi
+  ±180 derajat melalui lintasan terpendek. Polling dilewati saat dokumen tersembunyi.
+- PanoramaControls.jsx membaca mute dan giroskop dari AtlasTourBridge. Perubahan
+  dari video promosi atau engine ikut tercermin; tindakan tetap menggunakan
+  metode bridge yang sama, termasuk jalur izin giroskop bawaan mesin.
+- Fullscreen memanggil API browser dari gesture tombol dan mengikuti fullscreenchange,
+  termasuk keluar melalui Escape. Giroskop disembunyikan bila bridge belum mendukungnya.
+- Timer, listener dan notifikasi dibersihkan saat komponen dilepas. Root portal
+  mengisolasi gesture kontrol dari input panorama dan tetap tampil dalam fullscreen.
+- Berkas live-map.js dan sidebar.js tetap menyediakan fallback untuk tur langsung.
+  Dalam mode React penuh, markup dan polling peta/kontrol lama tidak dipasang.

@@ -10,7 +10,7 @@ export function LegacyTourFrame() {
   const [portalTarget, setPortalTarget] = useState(null);
   // UI renders must never recreate the player or restart its entrance.
   const [source] = useState(() =>
-    createTourUrl(window.location.href, import.meta.env.BASE_URL, { reactModals: true }),
+    createTourUrl(window.location.href, import.meta.env.BASE_URL, { reactControls: true }),
   );
 
   useEffect(() => {

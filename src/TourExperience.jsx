@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { LiveMap } from './LiveMap.jsx';
+import { PanoramaControls } from './PanoramaControls.jsx';
 import { TourSidebar } from './TourSidebar.jsx';
 import { PromoVideoModal } from './PromoVideoModal.jsx';
 import { ExploreModal } from './ExploreModal.jsx';
@@ -17,6 +19,8 @@ export function TourExperience({ engine }) {
   }, [engine]);
   return <>
     <TourSidebar engine={engine} onExplore={open} />
+    <LiveMap engine={engine} />
+    <PanoramaControls engine={engine} />
     <PromoVideoModal engine={engine} open={modal === 'promo'} onClose={closePromo} />
     <ExploreModal engine={engine} kind={modal} onClose={() => setModal(null)} />
   </>;

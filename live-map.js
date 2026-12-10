@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  if (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-controls') return;
 
   // [x, y, koreksi yaw] dari denah referensi, dicocokkan dengan gambar panorama.
   // ID media tetap berlaku jika playlist diurutkan ulang.

@@ -34,3 +34,9 @@ test('React modal mode is explicit and keeps panorama deep links', () => {
   assert.equal(url.searchParams.get('media-index'), '29');
   assert.equal(url.hash, '#yaw=-14');
 });
+
+test('React controls mode supersedes earlier modes while preserving deep links', () => {
+  const url = new URL(createTourUrl('https://example.test/arcadia/?media-index=29#yaw=-14', './', { reactControls:true, reactModals:true }));
+  assert.equal(url.searchParams.get('atlas-ui'),'react-controls');
+  assert.equal(url.searchParams.get('media-index'),'29'); assert.equal(url.hash,'#yaw=-14');
+});
