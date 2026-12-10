@@ -10,6 +10,7 @@
   }
 
   function loadingFinished() {
+    window.AtlasTourLoadingFinished = true;
     window.dispatchEvent(new Event('atlas-tour:loading-finished'));
   }
 

@@ -10,7 +10,7 @@ const isolatedGestures = {
   onTouchStart: stopTourGesture, onTouchEnd: stopTourGesture,
 };
 
-export function TourSidebar({ engine }) {
+export function TourSidebar({ engine, onExplore }) {
   const config = engine.ATLAS_TOUR_CONFIG || {};
   const [snapshot, setSnapshot] = useState(() => readTourSidebar(engine));
   const groups = useMemo(() => groupScenes(snapshot.scenes), [snapshot.scenes]);
@@ -130,7 +130,7 @@ export function TourSidebar({ engine }) {
   function explore(kind, button) {
     dialogTrigger.current = button;
     if (mobile) close(false);
-    engine.AtlasSidebarUI.open(kind);
+    onExplore(kind);
   }
   const items = [
     { kind: 'promo', label: 'Jelajahi', icon: 'video' },

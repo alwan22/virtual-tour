@@ -27,3 +27,10 @@ test('React sidebar mode is explicit while direct tour URLs retain the legacy si
   assert.equal(url.hash, '#yaw=-14');
   assert.equal(new URL(createTourUrl('https://example.test/arcadia/')).searchParams.has('atlas-ui'), false);
 });
+
+test('React modal mode is explicit and keeps panorama deep links', () => {
+  const url = new URL(createTourUrl('https://example.test/arcadia/?media-index=29#yaw=-14', './', { reactModals: true }));
+  assert.equal(url.searchParams.get('atlas-ui'), 'react-modals');
+  assert.equal(url.searchParams.get('media-index'), '29');
+  assert.equal(url.hash, '#yaw=-14');
+});

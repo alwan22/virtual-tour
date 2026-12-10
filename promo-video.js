@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  if (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-modals') return;
 
   var dialog = document.getElementById('promo-video-dialog');
   var video = document.getElementById('promo-video-player');

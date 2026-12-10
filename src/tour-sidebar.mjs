@@ -53,7 +53,7 @@ export function bindSidebarDocument(frame, onDocument) {
     try {
       const document = frame.contentDocument;
       const engine = frame.contentWindow;
-      if (!document?.body || !engine?.AtlasSidebarUI || document === attached) return;
+      if (!document?.body || !(engine?.AtlasSidebarUI || engine?.AtlasReactUIReady) || document === attached) return;
       attached = document;
       clearInterval(timer);
       onDocument(document);

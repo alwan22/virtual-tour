@@ -3,37 +3,38 @@ import { createPortal } from 'react-dom';
 import { createTourUrl } from './tour-url.mjs';
 import { bindTourFrame } from './frame-session.mjs';
 import { bindSidebarDocument } from './tour-sidebar.mjs';
-import { TourSidebar } from './TourSidebar.jsx';
+import { TourExperience } from './TourExperience.jsx';
 
 export function LegacyTourFrame() {
   const frameRef = useRef(null);
-  const [engineDocument, setEngineDocument] = useState(null);
-  // A sidebar update must never recreate the player or restart its entrance.
+  const [portalTarget, setPortalTarget] = useState(null);
+  // UI renders must never recreate the player or restart its entrance.
   const [source] = useState(() =>
-    createTourUrl(window.location.href, import.meta.env.BASE_URL, { reactSidebar: true }),
+    createTourUrl(window.location.href, import.meta.env.BASE_URL, { reactModals: true }),
   );
 
   useEffect(() => {
     const detachSession = bindTourFrame(frameRef.current, window);
-    const detachSidebar = bindSidebarDocument(frameRef.current, setEngineDocument);
-    return () => { detachSidebar(); detachSession(); };
+    let target;
+    const detachSidebar = bindSidebarDocument(frameRef.current, document => {
+      target?.remove();
+      // React delegates events here, before they can reach engine body handlers.
+      target = document.createElement('div');
+      target.id = 'atlas-react-ui';
+      document.body.appendChild(target);
+      setPortalTarget(target);
+    });
+    return () => { detachSidebar(); detachSession(); target?.remove(); };
   }, []);
 
-  return (
-    <>
-      <iframe
-        ref={frameRef}
-        className="tour-frame"
-        src={source}
-        title="Panorama interaktif Atlas Arcadia"
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share; xr-spatial-tracking"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-      {engineDocument && createPortal(
-        <TourSidebar engine={engineDocument.defaultView} />,
-        engineDocument.body,
-      )}
-    </>
-  );
+  return <>
+    <iframe ref={frameRef} className="tour-frame" src={source}
+      title="Panorama interaktif Atlas Arcadia"
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share; xr-spatial-tracking"
+      allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    {portalTarget && createPortal(
+      <TourExperience engine={portalTarget.ownerDocument.defaultView} />,
+      portalTarget,
+    )}
+  </>;
 }

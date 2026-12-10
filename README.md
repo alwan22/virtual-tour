@@ -1,8 +1,8 @@
-# Atlas Arcadia — React shell dan sidebar, tahap kedua
+# Atlas Arcadia — React shell, sidebar dan modal, tahap ketiga
 
 React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
-Sidebar kini berupa komponen React. Peta aktif, video YouTube, galeri brosur,
-hotspot, audio, dan sequence kamera tetap dikelola mesin tur di dalam iframe.
+Sidebar, video promosi, Map Lokasi dan galeri e-brosur kini berupa komponen React.
+Peta aktif, hotspot, audio panorama dan sequence kamera tetap dikelola mesin tur.
 
 ## Menjalankan
 
@@ -60,11 +60,11 @@ Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
   logo dan tombol Jelajahi, Map Lokasi, E-Brosur, serta Hubungi Marketing.
 - src/tour-sidebar.mjs membaca AtlasTourManifest/AtlasTourBridge dan mengikuti
   event mesin serta polling ringan untuk perpindahan melalui hotspot.
-- Sidebar memakai React portal ke body dokumen iframe yang sama origin. Ini
+- Sidebar memakai React portal ke root khusus di dokumen iframe yang sama origin. Ini
   mempertahankan CSS, fokus modal, fullscreen, preloader dan urutan layer tur.
-- Cangkang menambahkan atlas-ui=react-sidebar pada URL iframe. sidebar.js
-  dalam mode ini hanya menyediakan dialog dan kontrol panorama, tanpa membuat
-  sidebar kedua. AtlasSidebarUI.open(kind) dipanggil React untuk membuka dialog.
+- Cangkang menambahkan atlas-ui=react-modals pada URL iframe. sidebar.js
+  dalam mode ini hanya menyediakan kontrol panorama. Sidebar dan modal dikelola
+  React tanpa membuat salinan antarmuka lama.
 - Buka /tour/index.htm langsung tanpa parameter tersebut untuk sidebar lama.
   Mulai Tur.cmd dan sumber index.htm juga tetap mendukung antarmuka lama.
 - Sidebar hanya menandai spot aktif setelah bridge mengonfirmasi panorama.
@@ -73,5 +73,26 @@ Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
 - Listener, timer dan portal dibersihkan ketika komponen dilepas. Render ulang
   sidebar tidak mengubah src iframe atau menginisialisasi ulang player.
 
-Dialog, kontrol audio/fullscreen/giroskop dan live map tetap dikelola kode lama.
-Pemindahan dialog ke React dapat dilakukan sebagai tahap selanjutnya.
+## Modal React
+
+- TourExperience menghubungkan sidebar dengan PromoVideoModal dan ExploreModal.
+  LocationMap dan BrochureGallery merender isi modal; dialog marketing dan
+  preview opsional ikut memakai host dialog React agar fungsi menu tetap utuh.
+- ModalDialog memakai dialog native dalam portal yang sama dengan panorama,
+  mempertahankan top layer, fullscreen, Escape, backdrop dan pengembalian fokus.
+  Root #atlas-react-ui menghentikan event UI sebelum mencapai handler body mesin.
+- Preloader menyimpan AtlasTourLoadingFinished sebelum event handoff supaya
+  video tetap dibuka setelah curtain selesai meskipun mount React terlambat.
+- Promo tetap mengunci AtlasTourPlaybackGate. YouTube dimuat saat dibuka,
+  disetel unmute dengan volume 50%, dan ditutup otomatis pada status ENDED.
+  Player dihancurkan sebelum gate dilepas; callback sesi lama diabaikan.
+- Galeri memakai state React untuk halaman, zoom 100–400%, thumbnail default
+  tersembunyi, status loading/error dan kontrol mengambang. Gesture mendukung
+  swipe, pinch zoom dan drag saat diperbesar; keyboard mendukung panah, +, -, 0.
+- Langsung membuka /tour/index.htm tanpa atlas-ui mempertahankan modal lama.
+  Mode atlas-ui=react-sidebar dari tahap kedua juga tetap didukung.
+- Kontrol audio/fullscreen/giroskop dan live map tetap dikelola kode lama.
+
+Player YouTube mematuhi kebijakan autoplay browser. Bila autoplay bersuara
+belum diizinkan, tombol Play bawaan tetap tersedia dan gate tur tetap terkunci
+sampai video ditutup atau selesai.

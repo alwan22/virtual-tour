@@ -19,7 +19,8 @@
 (function () {
   'use strict';
 
-  const reactSidebar = window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-sidebar';
+  const reactModals = window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-modals';
+  const reactSidebar = reactModals || (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-sidebar');
   const config = window.ATLAS_TOUR_CONFIG || {};
   const brand = typeof config.brand === 'string' ? config.brand : 'Atlas Arcadia';
   const mobileQuery = window.matchMedia('(max-width: 1023px)');
@@ -614,7 +615,12 @@
   function mount() {
     if (reactSidebar) {
       mountPanoramaControls();
-      mountDialogs();
+      if (reactModals) {
+        const legacyPromo = get('promo-video-dialog');
+        window.AtlasPromoSource = legacyPromo?.querySelector('iframe')?.dataset.src;
+        legacyPromo?.remove();
+        window.AtlasReactUIReady = true;
+      } else mountDialogs();
       window.addEventListener('atlas-tour:ready', syncFromTour);
       syncFromTour();
       setInterval(() => {
