@@ -18,3 +18,12 @@ test('supports a directory entry URL and a configured asset base', () => {
   assert.equal(createTourUrl('http://127.0.0.1:5173/?media-index=32', '/'),
     'http://127.0.0.1:5173/tour/index.htm?media-index=32');
 });
+
+test('React sidebar mode is explicit while direct tour URLs retain the legacy sidebar', () => {
+  const address = createTourUrl('https://example.test/arcadia/?media-index=29#yaw=-14', './', { reactSidebar: true });
+  const url = new URL(address);
+  assert.equal(url.searchParams.get('atlas-ui'), 'react-sidebar');
+  assert.equal(url.searchParams.get('media-index'), '29');
+  assert.equal(url.hash, '#yaw=-14');
+  assert.equal(new URL(createTourUrl('https://example.test/arcadia/')).searchParams.has('atlas-ui'), false);
+});

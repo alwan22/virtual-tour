@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { groupScenes, navigateFromSidebar, subscribeTourSidebar, bindSidebarDocument } from '../src/tour-sidebar.mjs';
+
+function engineFixture() {
+  const engine = new EventTarget();
+  engine.document = { visibilityState: 'visible' };
+  engine.AtlasTourManifest = { scenes: [{ index: 1, id: 'living', title: 'Living Room', group: 'interior-kos' }] };
+  let index = null;
+  let ready = false;
+  let poll;
+  engine.setInterval = callback => { poll = callback; return 7; };
+  engine.clearInterval = timer => { assert.equal(timer, 7); poll = null; };
+  engine.AtlasTourBridge = {
+    getActiveSceneIndex: () => index,
+    isReady: () => ready,
+    navigateTo: () => ready,
+  };
+  return { engine, activate: value => { index = value; ready = true; }, poll: () => poll?.() };
+}
+
+test('sidebar waits for the actual active panorama and observes hotspot changes without duplicate updates', () => {
+  const { engine, activate, poll } = engineFixture();
+  const updates = [];
+  const dispose = subscribeTourSidebar(engine, next => updates.push(next));
+  assert.equal(updates[0].index, null);
+  assert.equal(navigateFromSidebar(engine, 1), false);
+  activate(1);
+  engine.dispatchEvent(new Event('atlas-tour:ready'));
+  assert.equal(updates.at(-1).index, 1);
+  assert.equal(navigateFromSidebar(engine, 1), true);
+  assert.equal(navigateFromSidebar(engine, '1'), false);
+  poll();
+  engine.dispatchEvent(new Event('hashchange'));
+  assert.equal(updates.length, 2);
+  activate(2);
+  poll();
+  assert.equal(updates.at(-1).index, 2);
+  dispose();
+  activate(3);
+  engine.dispatchEvent(new Event('hashchange'));
+  poll();
+  assert.equal(updates.length, 3);
+});
+
+test('sidebar subscription survives StrictMode cleanup and skips background polling', () => {
+  const { engine, activate, poll } = engineFixture();
+  subscribeTourSidebar(engine, () => {})();
+  const updates = [];
+  const dispose = subscribeTourSidebar(engine, next => updates.push(next));
+  engine.document.visibilityState = 'hidden';
+  activate(1);
+  poll();
+  assert.equal(updates.length, 1);
+  engine.document.visibilityState = 'visible';
+  poll();
+  assert.equal(updates.length, 2);
+  dispose();
+});
+
+test('groups retain original order, filter empty groups and include unclassified panoramas', () => {
+  const groups = groupScenes([{ index: 2, group: 'ground' }, { index: 1, group: 'aerial' }, { index: 3, group: 'custom' }]);
+  assert.deepEqual(groups.map(group => group.id), ['aerial', 'ground', 'other']);
+  assert.equal(groups.at(-1).scenes[0].index, 3);
+});
+
+test('portal binds once per ready engine document and stops observing on cleanup', () => {
+  const frame = new EventTarget();
+  frame.contentDocument = { body: {} };
+  frame.contentWindow = { AtlasSidebarUI: { open() {} } };
+  const documents = [];
+  const dispose = bindSidebarDocument(frame, document => documents.push(document));
+  frame.dispatchEvent(new Event('load'));
+  assert.equal(documents.length, 1);
+  frame.contentDocument = { body: {} };
+  frame.dispatchEvent(new Event('load'));
+  assert.equal(documents.length, 2);
+  dispose();
+  frame.contentDocument = { body: {} };
+  frame.dispatchEvent(new Event('load'));
+  assert.equal(documents.length, 2);
+});

@@ -1,8 +1,8 @@
-# Atlas Arcadia — React shell, tahap pertama
+# Atlas Arcadia — React shell dan sidebar, tahap kedua
 
 React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
-Sidebar, peta aktif, video YouTube, galeri brosur, hotspot, audio, dan sequence
-kamera masih sepenuhnya dikelola mesin.
+Sidebar kini berupa komponen React. Peta aktif, video YouTube, galeri brosur,
+hotspot, audio, dan sequence kamera tetap dikelola mesin tur di dalam iframe.
 
 ## Menjalankan
 
@@ -54,6 +54,24 @@ jalankan build ulang. Jika menambahkan berkas JavaScript/CSS mesin baru pada
 root proyek, tambahkan juga namanya ke legacyEntries di build/legacy-tour.mjs.
 Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
 
-Tahap ini tidak memindahkan antarmuka ke React dan tidak memuat library panorama engine
-melalui bundler. Iframe dipertahankan saat React melakukan render ulang.
-Migrasi sidebar/modal dan penghubung perintah React–mesin menjadi tahap berikutnya.
+## Sidebar React
+
+- src/TourSidebar.jsx mengelola drawer, accordion, daftar spot, status aktif,
+  logo dan tombol Jelajahi, Map Lokasi, E-Brosur, serta Hubungi Marketing.
+- src/tour-sidebar.mjs membaca AtlasTourManifest/AtlasTourBridge dan mengikuti
+  event mesin serta polling ringan untuk perpindahan melalui hotspot.
+- Sidebar memakai React portal ke body dokumen iframe yang sama origin. Ini
+  mempertahankan CSS, fokus modal, fullscreen, preloader dan urutan layer tur.
+- Cangkang menambahkan atlas-ui=react-sidebar pada URL iframe. sidebar.js
+  dalam mode ini hanya menyediakan dialog dan kontrol panorama, tanpa membuat
+  sidebar kedua. AtlasSidebarUI.open(kind) dipanggil React untuk membuka dialog.
+- Buka /tour/index.htm langsung tanpa parameter tersebut untuk sidebar lama.
+  Mulai Tur.cmd dan sumber index.htm juga tetap mendukung antarmuka lama.
+- Sidebar hanya menandai spot aktif setelah bridge mengonfirmasi panorama.
+  Drawer mobile menutup setelah navigasi diterima, mendukung Escape, backdrop,
+  pengembalian fokus dan pembatasan fokus keyboard saat terbuka.
+- Listener, timer dan portal dibersihkan ketika komponen dilepas. Render ulang
+  sidebar tidak mengubah src iframe atau menginisialisasi ulang player.
+
+Dialog, kontrol audio/fullscreen/giroskop dan live map tetap dikelola kode lama.
+Pemindahan dialog ke React dapat dilakukan sebagai tahap selanjutnya.

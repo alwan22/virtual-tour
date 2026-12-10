@@ -19,6 +19,7 @@
 (function () {
   'use strict';
 
+  const reactSidebar = window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-sidebar';
   const config = window.ATLAS_TOUR_CONFIG || {};
   const brand = typeof config.brand === 'string' ? config.brand : 'Atlas Arcadia';
   const mobileQuery = window.matchMedia('(max-width: 1023px)');
@@ -323,8 +324,8 @@
   function syncFromTour() {
     const tour = bridge();
     if (!tour) return;
-    if (!currentScenes.length) renderManifest();
-    if (typeof tour.getActiveSceneIndex === 'function') setActive(tour.getActiveSceneIndex());
+    if (root && !currentScenes.length) renderManifest();
+    if (root && typeof tour.getActiveSceneIndex === 'function') setActive(tour.getActiveSceneIndex());
 
     if (typeof tour.getMuted === 'function') {
       const muted = tour.getMuted();
@@ -515,8 +516,30 @@
       dialog.classList.toggle('has-brochure-gallery', renderer === showBrochure);
       dialog.classList.toggle('has-location-map', renderer === showMap);
       disposeContent = renderer(body);
-      if (mobileQuery.matches) setOpen(false, { focus: false });
+      if (!reactSidebar && mobileQuery.matches) setOpen(false, { focus: false });
       dialog.showModal();
+    }
+
+    // React owns the sidebar; these retained dialogs stay in the engine document.
+    if (reactSidebar) {
+      const renderers = {
+        map: ['Map Lokasi', showMap], brochure: ['E-Brosur', showBrochure],
+        contacts: ['Hubungi Marketing', showContacts], video: ['Video Preview', showVideo]
+      };
+      window.AtlasSidebarUI = {
+        open(kind) {
+          if (kind === 'promo') {
+            window.dispatchEvent(new Event('atlas-tour:open-promo'));
+            return true;
+          }
+          const item = renderers[kind];
+          if (!item) return false;
+          openDialog(item[0], item[1]);
+          return true;
+        }
+      };
+      window.dispatchEvent(new Event('atlas-tour:sidebar-ready'));
+      return;
     }
 
     const items = [
@@ -559,7 +582,47 @@
     cta.addEventListener('click', () => openDialog('Hubungi Marketing', showContacts));
   }
 
+  function mountPanoramaControls() {
+    // Fullscreen in top-right corner
+    const fullscreen = el('button', 'ql-control-btn ql-top-fullscreen');
+    fullscreen.id = 'ql-btn-fullscreen';
+    fullscreen.type = 'button';
+    fullscreen.setAttribute('aria-pressed', 'false');
+    fullscreen.setAttribute('aria-label', 'Fullscreen');
+    fullscreen.title = 'Fullscreen';
+    fullscreen.innerHTML = `<span class="ql-control-icon">${icons.fullscreen}</span>`;
+    fullscreen.hidden = !document.fullscreenEnabled;
+    fullscreen.addEventListener('click', toggleFullscreen);
+    document.body.appendChild(fullscreen);
+
+    // Simple panorama controls in bottom-center
+    const panoramaControls = el('div', 'ql-panorama-controls');
+    panoramaControls.id = 'ql-panorama-controls';
+    panoramaControls.setAttribute('role', 'group');
+    panoramaControls.setAttribute('aria-label', 'Kontrol panorama');
+    panoramaControls.innerHTML = `
+      <button id="ql-btn-sound" class="ql-control-btn" type="button" aria-pressed="false" aria-label="Suara" title="Suara"><span class="ql-control-icon">${icons.sound}</span></button>
+      <button id="ql-btn-gyro" class="ql-control-btn" type="button" aria-pressed="false" aria-label="Giroskop" title="Giroskop" hidden><span class="ql-control-icon">${icons.gyro}</span></button>`;
+    document.body.appendChild(panoramaControls);
+
+
+    get('ql-btn-sound').addEventListener('click', toggleSound);
+    get('ql-btn-gyro').addEventListener('click', toggleGyroscope);
+    document.addEventListener('fullscreenchange', updateFullscreen);
+  }
+
   function mount() {
+    if (reactSidebar) {
+      mountPanoramaControls();
+      mountDialogs();
+      window.addEventListener('atlas-tour:ready', syncFromTour);
+      syncFromTour();
+      setInterval(() => {
+        if (document.visibilityState !== 'hidden') syncFromTour();
+      }, 850);
+      return;
+    }
+
     if (get('ql-sidebar-container')) return;
 
     const backdrop = el('div', 'ql-sidebar-backdrop');
@@ -610,27 +673,7 @@
       </footer>`;
     document.body.appendChild(root);
 
-    // Fullscreen in top-right corner
-    const fullscreen = el('button', 'ql-control-btn ql-top-fullscreen');
-    fullscreen.id = 'ql-btn-fullscreen';
-    fullscreen.type = 'button';
-    fullscreen.setAttribute('aria-pressed', 'false');
-    fullscreen.setAttribute('aria-label', 'Fullscreen');
-    fullscreen.title = 'Fullscreen';
-    fullscreen.innerHTML = `<span class="ql-control-icon">${icons.fullscreen}</span>`;
-    fullscreen.hidden = !document.fullscreenEnabled;
-    fullscreen.addEventListener('click', toggleFullscreen);
-    document.body.appendChild(fullscreen);
-
-    // Simple panorama controls in bottom-center
-    const panoramaControls = el('div', 'ql-panorama-controls');
-    panoramaControls.id = 'ql-panorama-controls';
-    panoramaControls.setAttribute('role', 'group');
-    panoramaControls.setAttribute('aria-label', 'Kontrol panorama');
-    panoramaControls.innerHTML = `
-      <button id="ql-btn-sound" class="ql-control-btn" type="button" aria-pressed="false" aria-label="Suara" title="Suara"><span class="ql-control-icon">${icons.sound}</span></button>
-      <button id="ql-btn-gyro" class="ql-control-btn" type="button" aria-pressed="false" aria-label="Giroskop" title="Giroskop" hidden><span class="ql-control-icon">${icons.gyro}</span></button>`;
-    document.body.appendChild(panoramaControls);
+    mountPanoramaControls();
 
     // Official brand logo asset in sidebar menu header
     const logoSrc = config.logoUrl || 'arcadia.logo.png';
@@ -651,9 +694,6 @@
     }
 
     get('ql-collapse-toggle').addEventListener('click', () => setOpen(false, { restoreFocus: true }));
-    get('ql-btn-sound').addEventListener('click', toggleSound);
-    get('ql-btn-gyro').addEventListener('click', toggleGyroscope);
-    document.addEventListener('fullscreenchange', updateFullscreen);
     document.addEventListener('keydown', onKeydown);
     mobileQuery.addEventListener('change', onViewportChange);
     window.addEventListener('atlas-tour:manifest-ready', renderManifest);

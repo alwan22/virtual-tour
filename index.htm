@@ -268,7 +268,7 @@
       <p class="live-map-feedback" id="live-map-feedback" role="status"></p>
     </div>
   </aside>
-  <!-- Konfigurasi konten proyek; seluruh navigasi sidebar dibuat oleh sidebar.js. -->
+  <!-- Konfigurasi konten proyek; sidebar dirender React saat dibuka melalui cangkang; sidebar.js menyediakan fallback dan dialog. -->
   <script>
     window.ATLAS_TOUR_CONFIG = {
       brand: 'Atlas Arcadia',
@@ -287,7 +287,7 @@
     };
   </script>
   <script src="brochure-gallery.js?v=20261120b" defer></script>
-  <script src="sidebar.js?v=20261210a" defer></script>
+  <script src="sidebar.js?v=react-sidebar-v1" defer></script>
   <script src="live-map.js?v=20261210a" defer></script>
 </body>
 
