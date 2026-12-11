@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { legacyTourPlugin } from './build/legacy-tour.mjs';
+import { tourEnginePlugin } from './build/tour-engine.mjs';
 
 export default defineConfig({
   base: './',
   publicDir: false,
-  plugins: [react(), legacyTourPlugin()],
+  plugins: [react(), tourEnginePlugin()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

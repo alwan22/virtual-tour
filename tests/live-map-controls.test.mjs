@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { exterior, clubhouseEntrance, clubhouse, rumahKos, markerPosition, destinationPins, unwrapHeading, readLiveMap, subscribeLiveMap } from '../src/live-map-model.mjs';
-import { readPanoramaControls, subscribePanoramaControls, toggleBridgeControl, toggleTourFullscreen } from '../src/panorama-controls.mjs';
+import { exterior, clubhouseEntrance, clubhouse, rumahKos, markerPosition, destinationPins, unwrapHeading, readLiveMap, subscribeLiveMap } from '../src/features/live-map/live-map-model.mjs';
+import { readPanoramaControls, subscribePanoramaControls, toggleBridgeControl, toggleTourFullscreen } from '../src/features/panorama-controls/panorama-controls.mjs';
 
 function fixture() {
   const engine = new EventTarget();

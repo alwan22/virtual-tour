@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-const code=await readFile(new URL('../tour-bootstrap.js',import.meta.url),'utf8');
+const code=await readFile(new URL('../tour-engine/tour-bootstrap.js',import.meta.url),'utf8');
 function fixture(address,{shell=false,ready='complete'}={}) {
   const window=new EventTarget(); window.parent=shell ? {} : window;
   window.ATLAS_TOUR_CONFIG={promoVideoUrl:'https://www.youtube.com/embed/pU-4Lh4_-oM'};
@@ -45,9 +45,9 @@ test('opening local source files preserves the server-launch instruction', () =>
   assert.equal(f.location.redirected,undefined);assert.equal(f.window.AtlasTourDocumentReady,undefined);
 });
 test('entry assets contain no duplicate UI renderers and retain only the startup curtain/gate', async () => {
-  const html=await readFile(new URL('../index.htm',import.meta.url),'utf8');
+  const html=await readFile(new URL('../tour-engine/index.htm',import.meta.url),'utf8');
   for(const file of ['sidebar.js','live-map.js','promo-video.js','brochure-gallery.js','preloader.js']) {
-    await assert.rejects(access(new URL('../'+file,import.meta.url)));
+    await assert.rejects(access(new URL('../tour-engine/'+file,import.meta.url)));
     assert.ok(!html.includes(file));
   }
   assert.ok(html.includes('data-tour-bootstrap="curtain"'));assert.ok(html.includes('data-tour-bootstrap="promo-gate"'));

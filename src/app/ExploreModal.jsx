@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ModalDialog } from './ModalDialog.jsx';
-import { LocationMap } from './LocationMap.jsx';
-import { BrochureGallery } from './BrochureGallery.jsx';
-import { safeContentUrl } from './modal-session.mjs';
-import { SidebarIcon } from './sidebar-icons.jsx';
+import { ModalDialog } from '../shared/ModalDialog.jsx';
+import { LocationMap } from '../features/location-map/LocationMap.jsx';
+import { BrochureGallery } from '../features/brochure/BrochureGallery.jsx';
+import { safeContentUrl } from '../shared/modal-session.mjs';
+import { SidebarIcon } from '../shared/icons.jsx';
 
 function VideoPreview({ url, placeholder }) {
   const [failed, setFailed] = useState(false);

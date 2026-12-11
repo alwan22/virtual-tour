@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isolatedGestures } from './ui-gestures.mjs';
+import { isolatedGestures } from '../../shared/ui-gestures.mjs';
 import { finishLoading, readLoading, runCurtain, skipLoading, subscribeLoading } from './preloader-model.mjs';
 
 export function TourPreloader({ engine, onComplete }) {

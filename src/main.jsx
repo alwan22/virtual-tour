@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LegacyTourFrame } from './LegacyTourFrame.jsx';
-import './shell.css';
+import { LegacyTourFrame } from './tour/LegacyTourFrame.jsx';
+import './app/shell.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

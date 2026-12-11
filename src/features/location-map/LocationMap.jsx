@@ -1,5 +1,5 @@
-import { CloseIcon } from './ModalDialog.jsx';
-import { safeContentUrl } from './modal-session.mjs';
+import { CloseIcon } from '../../shared/ModalDialog.jsx';
+import { safeContentUrl } from '../../shared/modal-session.mjs';
 
 export function LocationMap({ engine, onClose }) {
   const config = engine.ATLAS_TOUR_CONFIG || {};

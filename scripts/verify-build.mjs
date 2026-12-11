@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { legacyEntries } from '../build/legacy-tour.mjs';
+import { engineEntries, engineSource, publicThumbnails } from '../build/tour-engine.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let files = 0;
 let bytes = 0;
 async function compare(relative) {
-  const original = resolve(root, relative);
+  const original = engineSource(root, relative);
   if ((await stat(original)).isDirectory()) {
     for (const entry of await readdir(original)) await compare(relative + '/' + entry);
     return;
@@ -19,8 +19,11 @@ async function compare(relative) {
   files++;
   bytes += source.length;
 }
-for (const entry of legacyEntries) await compare(entry);
+for (const entry of engineEntries) await compare(entry);
 assert.deepEqual(await readFile(resolve(root, 'dist/index.htm')), await readFile(resolve(root, 'dist/index.html')));
+for (const file of publicThumbnails) {
+  assert.deepEqual(await readFile(engineSource(root, file)), await readFile(resolve(root, 'dist', file)), 'Public thumbnail changed: ' + file);
+}
 const shell = await readFile(resolve(root, 'dist/index.html'), 'utf8');
 assert.ok(shell.includes('id="root"'));
 assert.ok(!shell.includes('src="script.js'), 'Legacy engine must run only inside the iframe');

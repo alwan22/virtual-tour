@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTourUrl } from '../src/tour-url.mjs';
+import { createTourUrl } from '../src/tour/tour-url.mjs';
 
 test('forwards initial query and hash without re-encoding scene names', () => {
   assert.equal(createTourUrl('https://example.test/index.html?media-name=Living%20Room#yaw=-52&pitch=-2','/'),

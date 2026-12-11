@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupScenes, navigateFromSidebar, readTourSidebar, subscribeTourSidebar } from './tour-sidebar.mjs';
-import { SidebarIcon as Icon } from './sidebar-icons.jsx';
-import { isolatedPointerGestures as isolatedGestures } from './ui-gestures.mjs';
+import { SidebarIcon as Icon } from '../../shared/icons.jsx';
+import { isolatedPointerGestures as isolatedGestures } from '../../shared/ui-gestures.mjs';
 
 export function TourSidebar({ engine, onExplore }) {
   const config = engine.ATLAS_TOUR_CONFIG || {};

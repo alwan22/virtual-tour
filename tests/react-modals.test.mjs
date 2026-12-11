@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { subscribePromoRequests, safeContentUrl } from '../src/modal-session.mjs';
-import { mountPromoPlayer, loadYouTubeAPI } from '../src/youtube-player.mjs';
-import { clampZoom, fitPage, swipeDirection, bindBrochureGestures } from '../src/brochure-model.mjs';
+import { subscribePromoRequests, safeContentUrl } from '../src/shared/modal-session.mjs';
+import { mountPromoPlayer, loadYouTubeAPI } from '../src/features/promo-video/youtube-player.mjs';
+import { clampZoom, fitPage, swipeDirection, bindBrochureGestures } from '../src/features/brochure/brochure-model.mjs';
 
 test('promo opens after curtain handoff, including a delayed mount, and disposes subscriptions', () => {
   const engine = new EventTarget();

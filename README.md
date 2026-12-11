@@ -1,4 +1,4 @@
-# Atlas Arcadia — React + Vite, tahap keenam
+# Atlas Arcadia — React + Vite, tahap ketujuh
 
 React mengelola seluruh UI: sidebar, video promosi YouTube, Map Lokasi,
 e-brosur, peta live, audio/fullscreen/giroskop, preloader dan curtain.
@@ -42,24 +42,55 @@ Tidak diperlukan server Node.js pada hosting produksi.
 
 ## Konfigurasi dan struktur
 
-- tour-config.js: logo, sumber YouTube, URL peta, kontak marketing dan halaman brosur.
-- tour-bootstrap.js: mencatat progres/ready mesin sejak awal, menyerahkan dokumen
-  ke React dan menangani entry langsung. Tidak merender UI atau membuka video.
-- index.htm: container mesin dan placeholder startup. Curtain putih mencegah
-  kilatan panorama; sentinel promo menjaga gate awal sampai dialog React committed.
-- src/: seluruh komponen UI, penghubung URL dan pembaca AtlasTourBridge.
-- sidebar.css, live-map.css, promo-video.css, brochure-gallery.css dan tour-base.css:
-  stylesheet yang masih digunakan komponen React di dalam iframe.
-- build/legacy-tour.mjs: server aset mesin mentah saat development dan penyalinan
-  aset ke dist/tour/ saat build. Tambahkan aset root baru ke legacyEntries.
-- scripts/verify-build.mjs: membandingkan seluruh aset mesin dan memastikan
-  skrip renderer UI yang telah dihapus tidak ikut ke hasil build.
-- tests/: deep link, bootstrap, lifecycle, urutan loading/video, galeri, peta dan kontrol.
+```text
+src/
+  app/                        # Komposisi pengalaman, routing modal, CSS cangkang
+  features/
+    sidebar/                  # Navigasi dan daftar panorama
+    promo-video/              # Modal YouTube dan lifecycle player
+    location-map/             # Modal Map Lokasi
+    brochure/                 # Galeri, zoom dan gesture
+    live-map/                 # Peta live, kalibrasi dan marker
+    panorama-controls/        # Audio, fullscreen dan giroskop
+    preloader/                # Progress dan curtain
+  shared/                     # Dialog, ikon, isolasi gesture dan utilitas modal
+  tour/                       # Iframe, lifecycle dokumen dan sinkronisasi deep link
+  main.jsx                    # Entry React
+tour-engine/
+  index.htm                   # Entry iframe dan placeholder startup
+  tour-bootstrap.js           # Progress/ready awal dan gate playback
+  tour-config.js              # Logo, video YouTube, peta, marketing dan brosur
+  tour-base.css               # Tampilan dokumen mesin dan startup
+  script.js, script_general.js # Mesin panorama dan integrasi AtlasTourBridge
+  assets/, lib/, locale/, media/
+  arcadia.logo.png, socialThumbnail.jpg, thumbnail.png
+build/tour-engine.mjs          # Pemetaan sumber ke URL publik dan penyalinan build
+scripts/verify-build.mjs       # Verifikasi byte aset dan kompatibilitas output
+tests/                        # Tes regresi dan fixture kalibrasi
+referensi/                    # Referensi historis, tidak disertakan dalam build
+```
 
-Lima renderer UI lama (sidebar, peta live, promo, galeri dan preloader) telah
-dihapus dari sumber dan build. Markup dialog/peta duplikat dan mode migrasi lama
-juga dihapus. Data kalibrasi peta kini berada di src/live-map-model.mjs;
-tests/fixtures/map-calibration.json menyimpan referensi kalibrasi sebelumnya.
+Pemisahan ini hanya mengubah lokasi sumber. Entry React tetap index.html;
+index.htm tetap alias entry React saat development dan produksi. Mesin tetap
+dimuat melalui /tour/index.htm, dengan query dan hash yang sama.
+
+Empat stylesheet fitur berada di src/features/ bersama komponennya.
+Pemetaan featureStyles di build/tour-engine.mjs menyajikan stylesheet tersebut
+ke URL lama /tour/sidebar.css, /tour/live-map.css, /tour/promo-video.css dan
+/tour/brochure-gallery.css. Ini diperlukan karena UI React dirender melalui
+portal di dalam dokumen iframe; stylesheet halaman induk tidak menjangkaunya.
+Jangan mengimpor stylesheet fitur ke cangkang sebagai pengganti pemetaan ini.
+
+Logo dan thumbnail bersumber dari tour-engine/, dengan URL publik di root
+maupun /tour/ tetap tersedia. publicDir Vite dinonaktifkan; engineEntries dan
+featureStyles menentukan berkas yang disalin dan disajikan. Tambahkan berkas
+entry mesin baru ke engineEntries; aset di dalam folder yang sudah terdaftar
+ikut disalin. Jangan mengedit dist/ karena isinya dibuat ulang saat build.
+
+Konfigurasi konten berada di tour-engine/tour-config.js. Kalibrasi peta berada
+di src/features/live-map/live-map-model.mjs; tests/fixtures/map-calibration.json
+menyimpan referensi kalibrasi sebelumnya. Skrip UI legacy yang sudah digantikan
+React tetap tidak disertakan dalam sumber atau build.
 
 ## Perilaku yang dipertahankan
 
@@ -79,5 +110,5 @@ tests/fixtures/map-calibration.json menyimpan referensi kalibrasi sebelumnya.
   dan fullscreenchange. Giroskop disembunyikan saat perangkat tidak mendukung.
 
 Saat memperbarui panorama/hotspot, edit sumber mesin lalu build ulang.
-script.js, script_general.js, lib/, media/, assets/ dan locale/ tetap menjadi
+Seluruh berkas di tour-engine/ tetap menjadi
 sumber mesin; jangan memasukkan library 3DVista ke bundler React.

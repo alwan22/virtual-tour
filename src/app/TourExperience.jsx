@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { TourPreloader } from './TourPreloader.jsx';
-import { LiveMap } from './LiveMap.jsx';
-import { PanoramaControls } from './PanoramaControls.jsx';
-import { TourSidebar } from './TourSidebar.jsx';
-import { PromoVideoModal } from './PromoVideoModal.jsx';
+import { TourPreloader } from '../features/preloader/TourPreloader.jsx';
+import { LiveMap } from '../features/live-map/LiveMap.jsx';
+import { PanoramaControls } from '../features/panorama-controls/PanoramaControls.jsx';
+import { TourSidebar } from '../features/sidebar/TourSidebar.jsx';
+import { PromoVideoModal } from '../features/promo-video/PromoVideoModal.jsx';
 import { ExploreModal } from './ExploreModal.jsx';
-import { subscribePromoRequests } from './modal-session.mjs';
+import { subscribePromoRequests } from '../shared/modal-session.mjs';
 
 export function TourExperience({ engine }) {
   const [modal, setModal] = useState(null);

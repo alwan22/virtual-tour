@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { destinationPins, mapBounds, subscribeLiveMap } from './live-map-model.mjs';
-import { navigateFromSidebar } from './tour-sidebar.mjs';
-import { isolatedGestures } from './ui-gestures.mjs';
+import { navigateFromSidebar } from '../sidebar/tour-sidebar.mjs';
+import { isolatedGestures } from '../../shared/ui-gestures.mjs';
 
 export function LiveMap({ engine }) {
   const [collapsed, setCollapsed] = useState(true);

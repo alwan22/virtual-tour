@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CloseIcon } from './ModalDialog.jsx';
+import { CloseIcon } from '../../shared/ModalDialog.jsx';
 import { bindBrochureGestures, clampZoom, fitPage } from './brochure-model.mjs';
 
 export function BrochureGallery({ engine, pages, onClose }) {

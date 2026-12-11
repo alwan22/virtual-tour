@@ -1,6 +1,7 @@
+import { bindTourDocument } from '../src/tour/document-session.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupScenes, navigateFromSidebar, subscribeTourSidebar, bindTourDocument } from '../src/tour-sidebar.mjs';
+import { groupScenes, navigateFromSidebar, subscribeTourSidebar } from '../src/features/sidebar/tour-sidebar.mjs';
 
 function engineFixture() {
   const engine = new EventTarget();

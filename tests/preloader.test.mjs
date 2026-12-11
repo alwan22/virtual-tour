@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { finishLoading, readLoading, runCurtain, skipLoading, subscribeLoading } from '../src/preloader-model.mjs';
-import { subscribePromoRequests } from '../src/modal-session.mjs';
+import { finishLoading, readLoading, runCurtain, skipLoading, subscribeLoading } from '../src/features/preloader/preloader-model.mjs';
+import { subscribePromoRequests } from '../src/shared/modal-session.mjs';
 
 function fixture(search = '') {
   const engine = new EventTarget();
@@ -42,7 +42,7 @@ test('bootstrap records monotonic real progress/ready before React mounts withou
   engine.ATLAS_TOUR_CONFIG={promoVideoUrl:'https://www.youtube.com/embed/pU-4Lh4_-oM'};
   engine.document={readyState:'complete',getElementById:id=>nodes.get(id),addEventListener(){},removeEventListener(){}};
   let handoffs=0; engine.addEventListener('atlas-tour:loading-finished',()=>handoffs++);
-  runInNewContext(await readFile(new URL('../tour-bootstrap.js',import.meta.url),'utf8'),{
+  runInNewContext(await readFile(new URL('../tour-engine/tour-bootstrap.js',import.meta.url),'utf8'),{
     window:engine, document:engine.document, location:engine.location, URLSearchParams,
     setTimeout(){assert.fail('classic preloader timer');},
   });

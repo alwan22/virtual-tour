@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createTourUrl } from './tour-url.mjs';
 import { bindTourFrame } from './frame-session.mjs';
-import { bindTourDocument } from './tour-sidebar.mjs';
-import { TourExperience } from './TourExperience.jsx';
+import { bindTourDocument } from './document-session.mjs';
+import { TourExperience } from '../app/TourExperience.jsx';
 
 export function LegacyTourFrame() {
   const frameRef = useRef(null);

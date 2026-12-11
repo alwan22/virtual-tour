@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SidebarIcon as Icon } from './sidebar-icons.jsx';
-import { isolatedGestures } from './ui-gestures.mjs';
+import { SidebarIcon as Icon } from '../../shared/icons.jsx';
+import { isolatedGestures } from '../../shared/ui-gestures.mjs';
 import { readPanoramaControls, subscribePanoramaControls, toggleBridgeControl, toggleTourFullscreen } from './panorama-controls.mjs';
 
 export function PanoramaControls({ engine }) {

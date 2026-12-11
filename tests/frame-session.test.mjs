@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindTourFrame } from '../src/frame-session.mjs';
+import { bindTourFrame } from '../src/tour/frame-session.mjs';
 
 function mockWindow(address) {
   const win = new EventTarget();

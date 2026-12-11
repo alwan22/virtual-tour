@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ModalDialog, CloseIcon } from './ModalDialog.jsx';
+import { ModalDialog, CloseIcon } from '../../shared/ModalDialog.jsx';
 import { mountPromoPlayer } from './youtube-player.mjs';
 
 export function PromoVideoModal({ engine, open, onClose }) {
