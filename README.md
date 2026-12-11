@@ -3,7 +3,7 @@
 React mengelola seluruh UI: sidebar, video promosi YouTube, Map Lokasi,
 e-brosur, peta live, audio/fullscreen/giroskop, preloader dan curtain.
 Mesin panorama, hotspot, audio panorama dan sequence kamera tetap memakai
-3DVista di iframe dari origin yang sama.
+engine panorama di iframe dari origin yang sama.
 
 ## Menjalankan
 
@@ -111,7 +111,7 @@ React tetap tidak disertakan dalam sumber atau build.
 
 Saat memperbarui panorama/hotspot, edit sumber mesin lalu build ulang.
 Seluruh berkas di tour-engine/ tetap menjadi
-sumber mesin; jangan memasukkan library 3DVista ke bundler React.
+sumber mesin; jangan memasukkan library engine panorama ke bundler React.
 
 ## Tes integrasi browser produksi
 
@@ -136,7 +136,7 @@ menghasilkan dist/ dengan base relatif standar sebelum diunggah ke hosting.
 
 Skenario berjalan pada Chromium lengkap dengan channel chromium (mode headless
 terpadu), dengan viewport desktop, mobile portrait dan landscape. Konfigurasi
-browser: https://playwright.dev/docs/browsers#chromium-new-headless-mode. Mesin 3DVista, media, bridge dan bundle React menggunakan berkas asli.
+browser: https://playwright.dev/docs/browsers#chromium-new-headless-mode. Mesin panorama, media, bridge dan bundle React menggunakan berkas asli.
 YouTube API/embed dan Google Maps digantikan fixture jaringan supaya hasil
 berulang dan tidak memutar video eksternal selama tes. Suite memeriksa urutan
 loading/promo, gate sequence, volume 50%, penutupan saat ENDED, deep link,
