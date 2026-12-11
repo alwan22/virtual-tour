@@ -1,4 +1,4 @@
-# Atlas Arcadia — Panorama 360 Virtual Tour
+# Atlas Arcadia Panorama 360 Virtual Tour
 
 React mengelola seluruh UI: sidebar, video promosi YouTube, Map Lokasi,
 e-brosur, peta live, audio/fullscreen/giroskop, preloader dan curtain.
