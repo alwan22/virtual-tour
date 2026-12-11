@@ -40,3 +40,9 @@ test('React controls mode supersedes earlier modes while preserving deep links',
   assert.equal(url.searchParams.get('atlas-ui'),'react-controls');
   assert.equal(url.searchParams.get('media-index'),'29'); assert.equal(url.hash,'#yaw=-14');
 });
+
+test('React preloader mode preserves initial scene and skip-loading deep links', () => {
+  const url=new URL(createTourUrl('https://example.test/arcadia/?media-index=29&skip-loading#yaw=-14','./',{reactPreloader:true,reactControls:true}));
+  assert.equal(url.searchParams.get('atlas-ui'),'react-preloader'); assert.equal(url.searchParams.get('media-index'),'29');
+  assert.equal(url.searchParams.has('skip-loading'),true); assert.equal(url.hash,'#yaw=-14');
+});

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { TourPreloader } from './TourPreloader.jsx';
 import { LiveMap } from './LiveMap.jsx';
 import { PanoramaControls } from './PanoramaControls.jsx';
 import { TourSidebar } from './TourSidebar.jsx';
@@ -8,7 +9,16 @@ import { subscribePromoRequests } from './modal-session.mjs';
 
 export function TourExperience({ engine }) {
   const [modal, setModal] = useState(null);
+  const [loadingFinished, setLoadingFinished] = useState(() => Boolean(engine.AtlasTourLoadingFinished));
+  const loaded = useCallback(() => setLoadingFinished(true), []);
+  useLayoutEffect(() => {
+    // React has committed replacement dialogs, so the engine always sees a
+    // promo element and keeps its existing initial playback gate engaged.
+    engine.AtlasLegacyLoadingUI?.promo?.remove();
+    engine.AtlasLegacyLoadingUI?.map?.remove();
+  }, [engine]);
   const open = useCallback(kind => {
+    if (!engine.AtlasTourLoadingFinished) return;
     if (kind === 'promo') engine.AtlasTourBridge?.setPromoPlaybackBlocked(true);
     setModal(current => current === kind ? current : kind);
   }, [engine]);
@@ -18,9 +28,12 @@ export function TourExperience({ engine }) {
     engine.AtlasTourBridge?.setPromoPlaybackBlocked(false);
   }, [engine]);
   return <>
+    <TourPreloader engine={engine} onComplete={loaded} />
+    <div style={{ display: 'contents' }} inert={!loadingFinished}>
     <TourSidebar engine={engine} onExplore={open} />
     <LiveMap engine={engine} />
     <PanoramaControls engine={engine} />
+    </div>
     <PromoVideoModal engine={engine} open={modal === 'promo'} onClose={closePromo} />
     <ExploreModal engine={engine} kind={modal} onClose={() => setModal(null)} />
   </>;

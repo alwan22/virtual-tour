@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  if (window.parent !== window && ['react-modals', 'react-controls'].includes(new URLSearchParams(location.search).get('atlas-ui'))) return;
+  if (window.parent !== window && ['react-modals', 'react-controls', 'react-preloader'].includes(new URLSearchParams(location.search).get('atlas-ui'))) return;
 
   var dialog = document.getElementById('promo-video-dialog');
   var video = document.getElementById('promo-video-player');

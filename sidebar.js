@@ -19,6 +19,7 @@
 (function () {
   'use strict';
 
+  const reactPreloader = window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-preloader';
   const reactControls = window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-controls';
   const reactModals = reactControls || (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-modals');
   const reactSidebar = reactModals || (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-sidebar');
@@ -614,6 +615,7 @@
   }
 
   function mount() {
+    if (reactPreloader) return;
     if (reactSidebar) {
       if (!reactControls) mountPanoramaControls();
       if (reactModals) {

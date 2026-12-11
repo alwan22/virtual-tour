@@ -1,7 +1,7 @@
-# Atlas Arcadia — React shell dan antarmuka tur, tahap keempat
+# Atlas Arcadia — React shell dan antarmuka tur, tahap kelima
 
 React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
-Sidebar, modal, peta live dan kontrol panorama kini berupa komponen React.
+Sidebar, modal, peta live, kontrol panorama serta preloader/curtain kini berupa komponen React.
 Panorama, hotspot, audio panorama dan sequence kamera tetap memakai mesin tur.
 
 ## Menjalankan
@@ -62,9 +62,9 @@ Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
   event mesin serta polling ringan untuk perpindahan melalui hotspot.
 - Sidebar memakai React portal ke root khusus di dokumen iframe yang sama origin. Ini
   mempertahankan CSS, fokus modal, fullscreen, preloader dan urutan layer tur.
-- Cangkang menambahkan atlas-ui=react-controls pada URL iframe. sidebar.js
-  hanya menyerahkan sumber video dan kesiapan dokumen kepada React. Seluruh
-  antarmuka tur dikelola React tanpa membuat salinan antarmuka lama.
+- Cangkang menambahkan atlas-ui=react-preloader pada URL iframe. preloader.js
+  merekam progres/kesiapan mesin dan menyerahkan dokumen serta sumber video
+  kepada React sebelum skrip mesin selesai dimuat. Seluruh UI dikelola React.
 - Buka /tour/index.htm langsung tanpa parameter tersebut untuk sidebar lama.
   Mulai Tur.cmd dan sumber index.htm juga tetap mendukung antarmuka lama.
 - Sidebar hanya menandai spot aktif setelah bridge mengonfirmasi panorama.
@@ -115,3 +115,24 @@ sampai video ditutup atau selesai.
   mengisolasi gesture kontrol dari input panorama dan tetap tampil dalam fullscreen.
 - Berkas live-map.js dan sidebar.js tetap menyediakan fallback untuk tur langsung.
   Dalam mode React penuh, markup dan polling peta/kontrol lama tidak dipasang.
+
+## Preloader dan curtain React
+
+- TourPreloader.jsx mengelola indikator 0–99%, 100% saat atlas-tour:ready,
+  pesan pemulihan setelah 45 detik, tombol Muat ulang dan curtain slide up.
+- preloader-model.mjs mempertahankan jeda 180 ms setelah frame 100%, animasi
+  760 ms dengan easing yang sama, dukungan reduced motion dan skip-loading.
+- Bootstrap kecil di preloader.js menyimpan AtlasTourLoadState sejak awal,
+  sehingga progres/ready sebelum mount React tidak hilang. Bootstrap tidak
+  menganimasikan curtain, membuka video atau melepas gate pemutaran.
+- Markup putih statis dipakai sampai curtain React masuk DOM. Penggantian
+  dilakukan sebelum paint, dan promo lama baru dihapus setelah dialog React
+  sudah committed agar gate awal mesin selalu melihat elemen video promosi.
+- Sesudah curtain benar-benar hidden, React mempublikasikan
+  atlas-tour:loading-finished tepat sekali dan video promosi dibuka.
+  Gate sequence tetap terkunci sampai video ditutup atau selesai diputar.
+- Selama loading/curtain, UI tur inert agar pointer dan keyboard tidak
+  membuka modal atau mengganti spot lebih awal. skip-loading menyembunyikan
+  curtain tetapi tetap menunggu ready sebelum video promosi.
+- Cleanup membatalkan frame, timeout dan animasi tanpa memicu handoff.
+  Tur langsung dan mode migrasi terdahulu tetap memakai preloader fallback.

@@ -1,6 +1,30 @@
 (function () {
   'use strict';
 
+  if (window.parent !== window && new URLSearchParams(location.search).get('atlas-ui') === 'react-preloader') {
+    // Record engine events before React/3DVista finish loading. No animation or
+    // playback handoff runs here: React owns those once its portal is mounted.
+    var state = window.AtlasTourLoadState = { progress: 0, ready: false };
+    window.AtlasLegacyLoadingUI = {
+      curtain: document.getElementById('preloadContainer'),
+      promo: document.getElementById('promo-video-dialog'),
+      map: document.getElementById('live-map')
+    };
+    window.AtlasPromoSource = document.getElementById('promo-video-player').dataset.src;
+    function recordProgress(event) {
+      if (!state.ready && Number.isFinite(event.detail)) state.progress = Math.max(state.progress, Math.min(99, Math.floor(event.detail)));
+    }
+    window.addEventListener('atlas-tour:progress', recordProgress);
+    window.addEventListener('atlas-tour:ready', function () {
+      state.ready = true;
+      state.progress = 100;
+      window.removeEventListener('atlas-tour:progress', recordProgress);
+    }, { once: true });
+    // Make the portal available even while later engine scripts are loading.
+    window.AtlasReactUIReady = true;
+    return;
+  }
+
   var curtain = document.getElementById('preloadContainer');
   var query = new URLSearchParams(location.search);
   if (location.protocol !== 'file:' && Array.from(query.keys()).some(function (key) { return key.toLowerCase() === 'skip-loading'; })) {
