@@ -1,22 +1,36 @@
-// Attach as soon as the engine's DOM is ready, without waiting for external embeds.
-export function bindTourDocument(frame, onDocument) {
-  let attached = null;
-  let timer;
+// Reattach early after an intentional iframe reload, without waiting for embeds.
+export function bindTourDocument(frame, onDocument, { onPending = () => {} } = {}) {
+  let attached = null, observedEngine, timer, disposed = false;
+  function watch() {
+    if (disposed) return;
+    clearInterval(timer);
+    onPending();
+    timer = setInterval(inspect, 100);
+  }
   function inspect() {
+    if (disposed) return;
     try {
       const document = frame.contentDocument;
       const engine = frame.contentWindow;
       if (!document?.body || !engine?.AtlasTourDocumentReady || document === attached) return;
+      observedEngine?.removeEventListener?.('pagehide', watch);
       attached = document;
+      observedEngine = engine;
+      engine.addEventListener?.('pagehide', watch);
       clearInterval(timer);
       onDocument(document);
     } catch { /* Wait for the same-origin engine document. */ }
   }
-  frame.addEventListener('load', inspect);
-  timer = setInterval(inspect, 100);
-  inspect();
+  function loaded() {
+    try { if (frame.contentDocument === attached) return; } catch { /* Wait for same-origin document. */ }
+    watch(); inspect();
+  }
+  frame.addEventListener('load', loaded);
+  watch(); inspect();
   return () => {
-    frame.removeEventListener('load', inspect);
+    disposed = true;
+    frame.removeEventListener('load', loaded);
+    observedEngine?.removeEventListener?.('pagehide', watch);
     clearInterval(timer);
   };
 }

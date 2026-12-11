@@ -32,3 +32,8 @@ noscript {
   color: #211c17;
   font: 1rem/1.5 system-ui, sans-serif;
 }
+
+.tour-shell-recovery { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: #211c17; color: #f1e9dc; font: 1rem/1.5 system-ui, sans-serif; }
+.resource-recovery { text-align: center; padding: 16px; }
+.resource-recovery-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.resource-recovery button { min-height: 44px; padding: 10px 18px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }

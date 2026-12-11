@@ -10,14 +10,17 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "test": "node --test",
-    "verify:build": "node scripts/verify-build.mjs"
+    "test": "node scripts/test-unit.mjs",
+    "verify:build": "node scripts/verify-build.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@vitejs/plugin-react": "6.3.0",
     "vite": "8.4.1"
   }

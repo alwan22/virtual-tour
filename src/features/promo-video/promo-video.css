@@ -65,3 +65,6 @@
   border: 0;
   box-shadow: 0 20px 48px rgba(0, 0, 0, .45);
 }
+
+.promo-video-player-slot[hidden] { display: none; }
+.promo-video .resource-recovery { background: #211c17; }

@@ -30,7 +30,7 @@ export function TourPreloader({ engine, onComplete }) {
     onComplete();
   }, [engine, phase, onComplete]);
 
-  return <div {...isolatedGestures} id="preloadContainer" ref={curtain} data-preloader-owner="react" data-phase={phase} hidden={phase === 'complete' || skip}>
+  return <div {...isolatedGestures} id="preloadContainer" ref={curtain} data-preloader-owner="react" data-phase={phase} hidden={phase === 'complete' || (skip && !recovery)}>
     <div className="tour-preloader">
       <span className="tour-preloader-value" id="tour-preloader-value" aria-hidden="true" hidden={localFile}>{loading.progress}%</span>
       <div className="tour-preloader-line" id="tour-preloader-line" role="progressbar" aria-label="Memuat tur virtual" aria-valuemin="0" aria-valuemax="100" aria-valuenow={loading.progress} hidden={localFile}>

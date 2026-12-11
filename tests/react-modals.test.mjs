@@ -122,3 +122,55 @@ test('brochure touch listeners support swipe and pinch, then detach on close', (
   touch('touchend', [], [{clientX: 100, clientY: 105}]);
   assert.deepEqual(pages, [1]);
 });
+
+function timerFixture(engine) {
+  const pending = new Map(); let id = 0;
+  engine.setTimeout = callback => { pending.set(++id, callback); return id; };
+  engine.clearTimeout = key => pending.delete(key);
+  return { pending, expire() { for (const [key, callback] of [...pending]) { if (pending.delete(key)) callback(); } } };
+}
+test('YouTube API timeout removes failed requests and permits a fresh retry', async () => {
+  const { engine } = playerFixture();delete engine.YT;
+  const timers = timerFixture(engine);const scripts=[];
+  engine.document.head.appendChild = script => scripts.push(script);
+  let removed=0;engine.document.createElement = () => ({ remove() { removed++; } });
+  const previous=()=>{};engine.onYouTubeIframeAPIReady=previous;
+  const request=loadYouTubeAPI(engine);
+  const rejected=assert.rejects(request,/timed out/);
+  timers.expire();await rejected;
+  assert.equal(removed,1);assert.equal(engine.onYouTubeIframeAPIReady,previous);
+  const next=loadYouTubeAPI(engine);assert.notEqual(next,request);
+  const failed=assert.rejects(next,/unavailable/);scripts[1].onerror();await failed;
+  assert.equal(timers.pending.size,0);
+});
+test('unready player times out once and ignores late ready or ended callbacks', async () => {
+  const {engine,slot,players}=playerFixture();const timers=timerFixture(engine);
+  let failures=0;
+  const dispose=mountPromoPlayer(engine,slot,'https://www.youtube.com/embed/test',()=>assert.fail('failed video cannot release gate'),()=>failures++);
+  await Promise.resolve();timers.expire();
+  players[0].options.events.onReady({target:players[0]});
+  players[0].options.events.onStateChange({target:players[0],data:0});
+  players[0].options.events.onError();
+  assert.equal(failures,1);assert.deepEqual(players[0].calls,[]);
+  dispose();assert.equal(timers.pending.size,0);
+});
+test('ready player cancels timeout and closing removes all player timers', async () => {
+  const {engine,slot,players}=playerFixture();const timers=timerFixture(engine);
+  const dispose=mountPromoPlayer(engine,slot,'https://www.youtube.com/embed/test',()=>{},()=>assert.fail('ready player timed out'));
+  await Promise.resolve();players[0].options.events.onReady({target:players[0]});
+  assert.equal(timers.pending.size,0);dispose();timers.expire();
+});
+test('invalid promo URL reports a recoverable failure rather than crashing React', () => {
+  const {engine,slot}=playerFixture();const timers=timerFixture(engine);let errors=0;
+  const dispose=mountPromoPlayer(engine,slot,undefined,()=>{},()=>errors++);
+  assert.equal(errors,1);dispose();assert.equal(timers.pending.size,0);
+});
+
+test('failed API detaches the autoplay iframe, and player teardown errors cannot block close', async () => {
+  const {engine,slot,players}=playerFixture();const timers=timerFixture(engine);
+  let failures=0;const dispose=mountPromoPlayer(engine,slot,'https://www.youtube.com/embed/test',()=>{},()=>failures++);
+  await Promise.resolve();players[0].stopVideo=()=>{throw Error('vendor stop error');};
+  players[0].destroy=()=>{throw Error('vendor destroy error');};
+  timers.expire();assert.equal(failures,1);assert.equal(slot.children.length,0);
+  assert.doesNotThrow(dispose);assert.equal(timers.pending.size,0);
+});

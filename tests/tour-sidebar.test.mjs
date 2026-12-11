@@ -81,3 +81,21 @@ test('portal binds once per ready engine document and stops observing on cleanup
   frame.dispatchEvent(new Event('load'));
   assert.equal(documents.length, 2);
 });
+
+test('portal reattaches after iframe reload before the new window load event', t => {
+  t.mock.timers.enable({apis:['setInterval']});
+  const frame=new EventTarget();const oldEngine=new EventTarget();
+  oldEngine.AtlasTourDocumentReady=true;frame.contentWindow=oldEngine;frame.contentDocument={body:{}};
+  let pending=0;
+  const documents=[];const dispose=bindTourDocument(frame,doc=>documents.push(doc),{onPending:()=>pending++});
+  assert.equal(pending,1);
+  oldEngine.dispatchEvent(new Event('pagehide'));
+  assert.equal(pending,2);
+  const nextEngine=new EventTarget();frame.contentWindow=nextEngine;frame.contentDocument={body:{}};
+  t.mock.timers.tick(100);assert.equal(documents.length,1);
+  nextEngine.AtlasTourDocumentReady=true;t.mock.timers.tick(100);
+  assert.equal(documents.length,2);
+  frame.dispatchEvent(new Event('load'));assert.equal(documents.length,2);
+  dispose();nextEngine.dispatchEvent(new Event('pagehide'));t.mock.timers.tick(100);
+  assert.equal(documents.length,2);
+});

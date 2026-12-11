@@ -1,4 +1,4 @@
-# Atlas Arcadia — React + Vite, tahap ketujuh
+# Atlas Arcadia — React + Vite, tahap kedelapan
 
 React mengelola seluruh UI: sidebar, video promosi YouTube, Map Lokasi,
 e-brosur, peta live, audio/fullscreen/giroskop, preloader dan curtain.
@@ -112,3 +112,55 @@ React tetap tidak disertakan dalam sumber atau build.
 Saat memperbarui panorama/hotspot, edit sumber mesin lalu build ulang.
 Seluruh berkas di tour-engine/ tetap menjadi
 sumber mesin; jangan memasukkan library 3DVista ke bundler React.
+
+## Tes integrasi browser produksi
+
+Pasang Chromium pengujian sekali, kemudian jalankan:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Jika memakai Chrome yang sudah terpasang di Windows, gunakan PowerShell:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'chrome'
+npm run test:e2e
+```
+
+Runner membangun produksi dengan base /arcadia/, memverifikasi aset, lalu
+menjalankan preview khusus di port 4183. Matikan proses lain pada port tersebut
+sebelum pengujian. Setelah selesai, build kembali dengan npm run build untuk
+menghasilkan dist/ dengan base relatif standar sebelum diunggah ke hosting.
+
+Skenario berjalan pada Chromium dengan viewport desktop, mobile portrait dan
+landscape. Mesin 3DVista, media, bridge dan bundle React menggunakan berkas asli.
+YouTube API/embed dan Google Maps digantikan fixture jaringan supaya hasil
+berulang dan tidak memutar video eksternal selama tes. Suite memeriksa urutan
+loading/promo, gate sequence, volume 50%, penutupan saat ENDED, deep link,
+navigasi spot, peta live, audio, galeri, swipe mobile, dan pemulihan kegagalan.
+Ini belum menggantikan pengujian Safari/iPhone, giroskop perangkat nyata,
+autoplay browser, atau ketersediaan layanan eksternal di hosting sebenarnya.
+
+Laporan tersedia melalui npm run test:e2e:report. Trace dan screenshot disimpan
+saat kegagalan di test-results/; direktori hasil tes tidak dimasukkan Git.
+Workflow .github/workflows/test.yml menjalankan unit test dan matriks browser
+pada pull request serta push ke main, lalu menyimpan laporan jika gagal.
+
+## Pemulihan kegagalan
+
+- Jika dokumen iframe belum siap dalam 30 detik atau render React gagal,
+  cangkang menampilkan Muat ulang tur. Retry mempertahankan deep link terkini.
+- Loading mesin yang belum selesai setelah 45 detik tetap menawarkan Muat ulang,
+  termasuk saat memakai skip-loading. Reload iframe memasang ulang portal React.
+- YouTube API/player yang gagal atau belum siap setelah 20 detik menawarkan
+  Coba lagi video dan Lanjutkan tur. Gate sequence tetap terkunci sampai video
+  selesai atau pengguna menutup/memilih melanjutkan; retry tidak melepas gate.
+  Autoplay yang ditolak browser tetap memakai tombol play bawaan YouTube.
+- Gambar brosur gagal atau menunggu 20 detik menawarkan Coba lagi halaman.
+  Nomor halaman dipertahankan; navigasi halaman lain dan penutupan tetap tersedia.
+- Peta yang lambat selama 20 detik menawarkan Coba lagi peta. Tautan Buka di
+  Google Maps selalu tersedia. Event load iframe lintas domain tidak membuktikan
+  isi Google Maps berhasil ditampilkan; kegagalan internal layanan tidak dapat
+  diperiksa dari aplikasi. Karena itu tautan langsung tetap menjadi fallback.

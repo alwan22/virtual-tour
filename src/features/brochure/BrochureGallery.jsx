@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { RecoveryMessage } from '../../shared/RecoveryMessage.jsx';
 import { CloseIcon } from '../../shared/ModalDialog.jsx';
 import { bindBrochureGestures, clampZoom, fitPage } from './brochure-model.mjs';
 
 export function BrochureGallery({ engine, pages, onClose }) {
+  const [attempt, setAttempt] = useState(0);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [thumbnailsOpen, setThumbnailsOpen] = useState(false);
@@ -13,8 +15,15 @@ export function BrochureGallery({ engine, pages, onClose }) {
   const pagesButton = useRef(null);
   const anchor = useRef(null);
   const current = useRef(null);
-  const loaded = image.index === index && image.width > 0 && !image.error;
+  const loaded = image.attempt === attempt && image.index === index && image.width > 0 && !image.error;
   const dimensions = loaded ? fitPage(size.width, size.height, image.width, image.height, zoom) : null;
+  const failed = image.index === index && image.attempt === attempt && image.error;
+  useEffect(() => {
+    if (loaded || failed) return;
+    const timer = engine.setTimeout(() => setImage({ index, attempt, width: 0, height: 0, error: true }), 20000);
+    return () => engine.clearTimeout(timer);
+  }, [engine, index, attempt, loaded, failed]);
+  function retry() { setAttempt(value => value + 1); }
   current.current = { index, zoom, loaded, dimensions, total: pages.length };
 
   const showPage = useCallback(next => {
@@ -65,7 +74,7 @@ export function BrochureGallery({ engine, pages, onClose }) {
     else return;
     event.preventDefault(); event.stopPropagation();
   }
-  const status = image.index === index && image.error ? 'Halaman tidak dapat dimuat. Pilih halaman lain atau buka kembali e-brosur.' : loaded ? '' : 'Memuat halaman…';
+  const status = failed ? 'Halaman tidak dapat dimuat.' : loaded ? '' : 'Memuat halaman…';
   return <section className="brochure-gallery" aria-label="Galeri e-brosur" onKeyDown={keydown}>
     <button className="brochure-close" type="button" aria-label="Tutup e-brosur" autoFocus onClick={onClose}><CloseIcon /></button>
     <div className="brochure-toolbar">
@@ -81,13 +90,14 @@ export function BrochureGallery({ engine, pages, onClose }) {
         <button type="button" aria-label="Perbesar brosur" disabled={!loaded || zoom >= 4} onClick={() => changeZoom(zoom + .5)}>+</button>
       </div>
     </div>
-    <div ref={stage} className={'brochure-stage' + (zoom > 1 ? ' is-zoomed' : '')} tabIndex={0} role="group" aria-busy={!loaded && !(image.index === index && image.error)}
+    <div ref={stage} className={'brochure-stage' + (zoom > 1 ? ' is-zoomed' : '')} tabIndex={0} role="group" aria-busy={!loaded && !failed}
       aria-label="Halaman brosur. Geser untuk pindah halaman, atau gunakan panah kiri dan kanan. Gunakan plus dan minus untuk zoom." onDoubleClick={() => changeZoom(zoom > 1 ? 1 : 2)}>
+      {failed && <RecoveryMessage message="Halaman tidak dapat dimuat. Coba lagi atau pilih halaman lain." onRetry={retry} retryLabel="Coba lagi halaman" />}
       <div className="brochure-canvas" style={dimensions ? { width: dimensions.canvasWidth, height: dimensions.canvasHeight } : undefined}>
-        <img key={index} className="brochure-image" src={page.url} alt={page.label + ', halaman ' + (index + 1)} draggable={false} hidden={!loaded}
+        <img key={index + ':' + attempt} className="brochure-image" src={page.url} alt={page.label + ', halaman ' + (index + 1)} draggable={false} hidden={!loaded}
           style={dimensions ? { width: dimensions.imageWidth, height: dimensions.imageHeight } : undefined}
-          onLoad={event => setImage({ index, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight, error: false })}
-          onError={() => setImage({ index, width: 0, height: 0, error: true })} />
+          onLoad={event => setImage({ index, attempt, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight, error: false })}
+          onError={() => setImage({ index, attempt, width: 0, height: 0, error: true })} />
       </div>
     </div>
     <div className="brochure-caption"><strong className="brochure-page-label">{page.label}</strong><span className="brochure-status" role="status">{status}</span></div>
