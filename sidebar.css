@@ -253,15 +253,6 @@
   margin: 1px 0 2px 0;
 }
 
-.ql-brand-subtitle {
-  font-family: var(--ql-font-sans);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  line-height: 1.2;
-  color: var(--ql-text-secondary);
-}
-
 .ql-close-btn {
   position: absolute;
   top: 0;
@@ -749,13 +740,6 @@
   gap: 4px;
 }
 
-.ql-modal-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  color: var(--ql-gold);
-  font-weight: 600;
-}
-
 .ql-modal-title {
   margin: 0;
   font: 400 22px/1.2 var(--ql-font-sans);
@@ -794,8 +778,7 @@
 }
 
 .ql-preview-video,
-.ql-location-map,
-.ql-brochure-page img {
+.ql-location-map {
   display: block;
   width: 100%;
   border: none;
@@ -815,31 +798,6 @@
   display: flex;
   gap: 12px;
   margin-top: 16px;
-}
-
-.ql-brochure-pages {
-  display: grid;
-  gap: 16px;
-}
-
-.ql-brochure-page {
-  display: block;
-  padding: 12px;
-  border: 1px solid var(--ql-divider);
-  border-radius: var(--ql-radius-item);
-  color: var(--ql-text);
-  text-decoration: none;
-}
-
-.ql-brochure-label {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--ql-gold);
-  font-size: 13px;
-}
-
-.ql-brochure-page img {
-  height: auto;
 }
 
 .ql-download-btn {

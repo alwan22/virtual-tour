@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { legacyEntries } from '../build/legacy-tour.mjs';
@@ -24,4 +24,7 @@ assert.deepEqual(await readFile(resolve(root, 'dist/index.htm')), await readFile
 const shell = await readFile(resolve(root, 'dist/index.html'), 'utf8');
 assert.ok(shell.includes('id="root"'));
 assert.ok(!shell.includes('src="script.js'), 'Legacy engine must run only inside the iframe');
+for (const file of ['sidebar.js','live-map.js','promo-video.js','brochure-gallery.js','preloader.js']) {
+  await assert.rejects(access(resolve(root, 'dist/tour', file)), 'Removed UI script was bundled: ' + file);
+}
 console.log('Verified ' + files + ' unchanged engine files (' + Math.round(bytes / 1024 / 1024) + ' MiB), plus index.htm compatibility.');

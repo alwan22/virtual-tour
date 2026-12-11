@@ -37,17 +37,17 @@ function fixture(search = '') {
 }
 
 test('bootstrap records monotonic real progress/ready before React mounts without hiding or advancing the tour', async () => {
-  const { engine }=fixture('?atlas-ui=react-preloader');
-  const nodes = new Map(['preloadContainer','promo-video-dialog','live-map'].map(id=>[id,{id,remove(){assert.fail('premature removal');}}]));
-  nodes.set('promo-video-player',{dataset:{src:'https://www.youtube.com/embed/pU-4Lh4_-oM'}});
-  engine.document={getElementById:id=>nodes.get(id)};
+  const { engine }=fixture('?atlas-shell=react');
+  const nodes = new Map(['preloadContainer','promo-video-dialog'].map(id=>[id,{id,remove(){assert.fail('premature removal');}}]));
+  engine.ATLAS_TOUR_CONFIG={promoVideoUrl:'https://www.youtube.com/embed/pU-4Lh4_-oM'};
+  engine.document={readyState:'complete',getElementById:id=>nodes.get(id),addEventListener(){},removeEventListener(){}};
   let handoffs=0; engine.addEventListener('atlas-tour:loading-finished',()=>handoffs++);
-  runInNewContext(await readFile(new URL('../preloader.js',import.meta.url),'utf8'),{
+  runInNewContext(await readFile(new URL('../tour-bootstrap.js',import.meta.url),'utf8'),{
     window:engine, document:engine.document, location:engine.location, URLSearchParams,
     setTimeout(){assert.fail('classic preloader timer');},
   });
-  assert.equal(engine.AtlasReactUIReady,true);
-  assert.equal(engine.AtlasLegacyLoadingUI.promo,nodes.get('promo-video-dialog'));
+  assert.equal(engine.AtlasTourDocumentReady,true);
+  assert.equal(engine.AtlasTourBootstrap.promoGate,nodes.get('promo-video-dialog'));
   const updates=[]; const dispose=subscribeLoading(engine,state=>updates.push(state));
   const progress=value=>engine.dispatchEvent(new CustomEvent('atlas-tour:progress',{detail:value}));
   progress(36.9); progress(12); progress(NaN); progress(150);
@@ -109,11 +109,4 @@ test('failed browser animation can complete safely but disposed callbacks cannot
   animations[0].reject(new Error('browser animation failure')); await Promise.resolve(); assert.equal(exits,1); dispose();
   const second=runCurtain(engine,element,()=>exits++); frame(); advance(180); second();
   await Promise.resolve(); assert.equal(exits,1); assert.equal(engine.AtlasTourLoadingFinished,undefined);
-});
-
-test('phase five classic scripts do not mount or bind a second UI', async () => {
-  const window={parent:{},matchMedia:()=>({matches:false})};
-  const document={readyState:'complete',getElementById(){assert.fail('legacy UI lookup');}};
-  const context={window,document,location:{search:'?atlas-ui=react-preloader'},URLSearchParams};
-  for (const file of ['sidebar.js','live-map.js','promo-video.js']) runInNewContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),context);
 });

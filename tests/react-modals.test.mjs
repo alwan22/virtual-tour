@@ -122,29 +122,3 @@ test('brochure touch listeners support swipe and pinch, then detach on close', (
   touch('touchend', [], [{clientX: 100, clientY: 105}]);
   assert.deepEqual(pages, [1]);
 });
-
-test('React modal mode mounts only legacy controls and hands off the promo source without duplicate dialogs', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { runInNewContext } = await import('node:vm');
-  const nodes = new Map();
-  let removed = false;
-  const promo = { querySelector: () => ({ dataset: { src: 'https://www.youtube.com/embed/pU-4Lh4_-oM' } }), remove: () => { removed = true; } };
-  nodes.set('promo-video-dialog', promo);
-  const makeNode = tag => ({ tag, setAttribute() {}, addEventListener() {}, classList: { toggle() {} } });
-  nodes.set('ql-btn-sound', makeNode('button')); nodes.set('ql-btn-gyro', makeNode('button'));
-  const appended = [];
-  const document = {
-    readyState: 'complete', fullscreenEnabled: true,
-    getElementById: id => nodes.get(id), createElement: makeNode,
-    body: { appendChild: node => appended.push(node) }, addEventListener() {},
-  };
-  const window = { parent: {}, matchMedia: () => ({ matches: false }), addEventListener() {} };
-  runInNewContext(await readFile(new URL('../sidebar.js', import.meta.url), 'utf8'), {
-    window, document, location: { search: '?atlas-ui=react-modals' }, URLSearchParams, setInterval() {},
-  });
-  assert.equal(window.AtlasReactUIReady, true);
-  assert.equal(window.AtlasPromoSource, 'https://www.youtube.com/embed/pU-4Lh4_-oM');
-  assert.equal(removed, true);
-  assert.equal(window.AtlasSidebarUI, undefined);
-  assert.deepEqual(appended.map(node => node.tag), ['button', 'div']);
-});

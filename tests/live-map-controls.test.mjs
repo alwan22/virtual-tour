@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
 import { exterior, clubhouseEntrance, clubhouse, rumahKos, markerPosition, destinationPins, unwrapHeading, readLiveMap, subscribeLiveMap } from '../src/live-map-model.mjs';
 import { readPanoramaControls, subscribePanoramaControls, toggleBridgeControl, toggleTourFullscreen } from '../src/panorama-controls.mjs';
 
@@ -24,10 +23,7 @@ function fixture() {
 }
 
 test('React retains all calibrated coordinates and pin offsets from the standalone map', async () => {
-  const legacy = await readFile(new URL('../live-map.js', import.meta.url), 'utf8');
-  const data = legacy.slice(legacy.indexOf('  var exterior ='), legacy.indexOf("  var map = document.getElementById"));
-  const result = runInNewContext(data + ';JSON.stringify({exterior,clubhouse,rumahKos,pinOffsets})');
-  const original = JSON.parse(result);
+  const original = JSON.parse(await readFile(new URL('./fixtures/map-calibration.json', import.meta.url), 'utf8'));
   assert.deepEqual(exterior, original.exterior);
   assert.deepEqual(clubhouse, original.clubhouse); assert.deepEqual(rumahKos, original.rumahKos);
   const { scenes } = fixture();
@@ -112,19 +108,4 @@ test('fullscreen actions invoke browser APIs in the user gesture and surface rej
   assert.deepEqual(calls, ['enter','exit']);
   engine.document.exitFullscreen = () => Promise.reject(new Error('Denied'));
   await assert.rejects(toggleTourFullscreen(engine), /Denied/);
-});
-
-test('full React mode does not mount classic controls, map, dialogs or polling timers', async () => {
-  let promoRemoved = false, mapRemoved = false;
-  const nodes = new Map([
-    ['promo-video-dialog',{querySelector:()=>({dataset:{src:'https://www.youtube.com/embed/pU-4Lh4_-oM'}}),remove:()=>{promoRemoved=true;}}],
-    ['live-map',{remove:()=>{mapRemoved=true;}}],
-  ]);
-  const window = {parent:{},matchMedia:()=>({matches:false}),addEventListener(){assert.fail('legacy listener');}};
-  const document = { readyState:'complete',getElementById:id=>nodes.get(id),createElement(){assert.fail('legacy UI mount');} };
-  const context = { window, document, location:{search:'?atlas-ui=react-controls'}, URLSearchParams, setInterval(){assert.fail('legacy timer');} };
-  runInNewContext(await readFile(new URL('../sidebar.js',import.meta.url),'utf8'),context);
-  runInNewContext(await readFile(new URL('../live-map.js',import.meta.url),'utf8'),context);
-  runInNewContext(await readFile(new URL('../promo-video.js',import.meta.url),'utf8'),context);
-  assert.equal(promoRemoved,true); assert.equal(mapRemoved,true); assert.equal(window.AtlasReactUIReady,true);
 });

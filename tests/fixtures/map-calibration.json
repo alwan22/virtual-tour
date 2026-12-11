@@ -1,0 +1,119 @@
+{
+  "source": "Calibration frozen from standalone live-map.js at c502468",
+  "exterior": {
+    "panorama_D231ED8B_C350_6ABB_41E2_5BD236FEE108": [
+      1008,
+      281,
+      78
+    ],
+    "panorama_D3A46579_C330_7A67_41E3_32A506968BD8": [
+      963,
+      271,
+      5
+    ],
+    "panorama_D00CF0D2_C351_FAA5_41C4_B4B394FEA783": [
+      967,
+      416,
+      -21
+    ],
+    "panorama_D0CF9223_C330_B9EB_41D3_04C0498C7725": [
+      815,
+      423,
+      -23
+    ],
+    "panorama_D73F4122_C3F0_7BE5_41E1_C8423B04CA07": [
+      822,
+      544,
+      23
+    ],
+    "panorama_D61FF245_C370_59AF_41E4_4F9B77D44204": [
+      976,
+      553,
+      177
+    ],
+    "panorama_C9A24A47_C47C_FDEC_41DA_811C8EC63CE9": [
+      532,
+      721,
+      97
+    ],
+    "panorama_B7BC5E8D_BA9C_1D50_41E0_5356BE539A67": [
+      535,
+      874,
+      147
+    ],
+    "panorama_B6828E17_BB50_D2CB_41C1_F4AC0CC32FB8": [
+      370,
+      888,
+      -176
+    ],
+    "panorama_B67EE91C_BB51_7EFE_41C1_9656F25D7F9D": [
+      711,
+      858,
+      72
+    ],
+    "panorama_B50680D9_BB50_EF46_41D7_C4DFCC6CE678": [
+      443,
+      725,
+      122
+    ],
+    "panorama_B69AA859_BB50_BF47_41E5_0EF6B7537875": [
+      704,
+      711,
+      -4
+    ],
+    "panorama_D410B54F_C373_DBBB_41E0_65D6E2677004": [
+      828,
+      701,
+      -2
+    ],
+    "panorama_D5607026_C493_2DAC_41CF_282947461FEE": [
+      650,
+      550,
+      101
+    ],
+    "panorama_D17C6699_C4EF_5564_41E6_3541207B1453": [
+      355,
+      730,
+      152
+    ],
+    "panorama_D218CCB6_C4AD_36AC_41D1_1361951BE8E8": [
+      990,
+      689,
+      82
+    ]
+  },
+  "clubhouse": [
+    849,
+    753
+  ],
+  "rumahKos": [
+    967,
+    416
+  ],
+  "pinOffsets": {
+    "panorama_D231ED8B_C350_6ABB_41E2_5BD236FEE108": [
+      65,
+      0
+    ],
+    "panorama_D3A46579_C330_7A67_41E3_32A506968BD8": [
+      -45,
+      0
+    ],
+    "panorama_C9A24A47_C47C_FDEC_41DA_811C8EC63CE9": [
+      30,
+      0
+    ],
+    "panorama_D410B54F_C373_DBBB_41E0_65D6E2677004": [
+      0,
+      -30
+    ],
+    "panorama_D17C6699_C4EF_5564_41E6_3541207B1453": [
+      -35,
+      0
+    ],
+    "panorama_BDD65E1F_BD84_904B_41E5_40DCFD139045": [
+      0,
+      82
+    ]
+  }
+}

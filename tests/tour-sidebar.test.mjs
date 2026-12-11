@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupScenes, navigateFromSidebar, subscribeTourSidebar, bindSidebarDocument } from '../src/tour-sidebar.mjs';
+import { groupScenes, navigateFromSidebar, subscribeTourSidebar, bindTourDocument } from '../src/tour-sidebar.mjs';
 
 function engineFixture() {
   const engine = new EventTarget();
@@ -67,9 +67,9 @@ test('groups retain original order, filter empty groups and include unclassified
 test('portal binds once per ready engine document and stops observing on cleanup', () => {
   const frame = new EventTarget();
   frame.contentDocument = { body: {} };
-  frame.contentWindow = { AtlasSidebarUI: { open() {} } };
+  frame.contentWindow = { AtlasTourDocumentReady: true };
   const documents = [];
-  const dispose = bindSidebarDocument(frame, document => documents.push(document));
+  const dispose = bindTourDocument(frame, document => documents.push(document));
   frame.dispatchEvent(new Event('load'));
   assert.equal(documents.length, 1);
   frame.contentDocument = { body: {} };

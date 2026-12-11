@@ -11,7 +11,7 @@ export function TourPreloader({ engine, onComplete }) {
   const skip = skipLoading(engine);
   useLayoutEffect(() => {
     // Keep the static white bootstrap until this React curtain is in the DOM.
-    engine.AtlasLegacyLoadingUI?.curtain?.remove();
+    engine.AtlasTourBootstrap?.curtain?.remove();
   }, [engine]);
   useEffect(() => subscribeLoading(engine, setLoading), [engine]);
   useEffect(() => {

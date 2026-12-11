@@ -4,9 +4,9 @@ import { extname, resolve, sep } from 'node:path';
 
 export const legacyEntries = [
   'index.htm',
-  'script.js', 'script_general.js', 'preloader.js',
-  'sidebar.js', 'sidebar.css', 'live-map.js', 'live-map.css',
-  'promo-video.js', 'promo-video.css', 'brochure-gallery.js', 'brochure-gallery.css',
+  'script.js', 'script_general.js', 'tour-bootstrap.js', 'tour-config.js', 'tour-base.css',
+  'sidebar.css', 'live-map.css',
+  'promo-video.css', 'brochure-gallery.css',
   'arcadia.logo.png', 'socialThumbnail.jpg', 'thumbnail.png',
   'assets', 'lib', 'locale', 'media',
 ];
@@ -81,6 +81,15 @@ export async function copyLegacyTour(root, outputDirectory) {
   }
 }
 
+export function shellEntryRedirect(base = '/') {
+  return (request, response, next) => {
+    const url = new URL(request.url, 'http://localhost');
+    if (url.pathname !== base + 'index.htm') return next();
+    response.writeHead(302, { Location: base + 'index.html' + url.search });
+    response.end();
+  };
+}
+
 export function legacyTourPlugin() {
   let config;
   return {
@@ -88,6 +97,7 @@ export function legacyTourPlugin() {
     configResolved(resolved) { config = resolved; },
     configureServer(server) {
       const base = server.config.base.startsWith('/') ? server.config.base : '/';
+      server.middlewares.use(shellEntryRedirect(base));
       server.middlewares.use(legacyMiddleware(server.config.root, base + 'tour/'));
     },
     async closeBundle() {

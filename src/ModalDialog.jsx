@@ -1,14 +1,9 @@
+import { isolatedGestures } from './ui-gestures.mjs';
 import { useLayoutEffect, useRef } from 'react';
 
 export function CloseIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>;
 }
-const stop = event => event.stopPropagation();
-const isolate = {
-  onPointerDown: stop, onPointerUp: stop, onMouseDown: stop, onMouseUp: stop,
-  onTouchStart: stop, onTouchMove: stop, onTouchEnd: stop, onKeyDown: stop, onKeyUp: stop,
-  onPointerMove: stop,
-};
 export function ModalDialog({ open, onClose, closeOnBackdrop = false, children, engine, ...attributes }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
@@ -20,7 +15,7 @@ export function ModalDialog({ open, onClose, closeOnBackdrop = false, children, 
     const dialog = ref.current;
     return () => { if (dialog.open) dialog.close(); };
   }, []);
-  return <dialog {...attributes} {...isolate} ref={ref} data-modal-owner="react"
+  return <dialog {...attributes} {...isolatedGestures} ref={ref} data-modal-owner="react"
     onClose={onClose} onCancel={event => { event.preventDefault(); ref.current.close(); }}
     onClick={event => {
       event.stopPropagation();

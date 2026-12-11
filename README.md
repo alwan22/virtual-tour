@@ -1,12 +1,13 @@
-# Atlas Arcadia — React shell dan antarmuka tur, tahap kelima
+# Atlas Arcadia — React + Vite, tahap keenam
 
-React + Vite membungkus virtual tour engine melalui iframe dari origin yang sama.
-Sidebar, modal, peta live, kontrol panorama serta preloader/curtain kini berupa komponen React.
-Panorama, hotspot, audio panorama dan sequence kamera tetap memakai mesin tur.
+React mengelola seluruh UI: sidebar, video promosi YouTube, Map Lokasi,
+e-brosur, peta live, audio/fullscreen/giroskop, preloader dan curtain.
+Mesin panorama, hotspot, audio panorama dan sequence kamera tetap memakai
+3DVista di iframe dari origin yang sama.
 
 ## Menjalankan
 
-Gunakan Node.js 20.19+ atau 22.12+ (Node.js 24 juga didukung).
+Gunakan Node.js 20.19+ atau 22.12+ (Node.js 24 didukung).
 
 ```sh
 npm ci
@@ -14,8 +15,8 @@ npm run dev
 ```
 
 Buka http://127.0.0.1:5173/ atau jalankan **Mulai React.cmd**.
-Rute /tour/index.htm adalah tur langsung tanpa cangkang React.
-Berkas sumber index.htm dan peluncur Mulai Tur.cmd tetap tersedia sebagai versi lama.
+**Mulai Tur.cmd** kini meneruskan ke peluncur React yang sama.
+Server Python lama tidak digunakan untuk menjalankan sumber JSX.
 
 ## Build dan pemeriksaan
 
@@ -26,113 +27,57 @@ npm run verify:build
 npm run preview
 ```
 
-Pratinjau build tersedia di http://127.0.0.1:4173/.
-Unggah **isi folder dist/** ke hosting, termasuk subfolder tour/.
+Preview tersedia di http://127.0.0.1:4173/.
+Unggah **isi dist/**, termasuk folder tour/, ke hosting statis.
 Tidak diperlukan server Node.js pada hosting produksi.
 
 - dist/index.html dan dist/index.htm membuka cangkang React yang sama.
-- dist/tour/index.htm memuat mesin lama, dengan semua aset dan path relatifnya.
-- base Vite menggunakan ./ agar build bisa dipasang di subfolder seperti /arcadia-tour/.
-- Query dan hash awal diteruskan ke tur, termasuk media-index, yaw, pitch, fov,
-  language, dan skip-loading.
-- Perubahan hash dari mesin diteruskan ke URL cangkang tanpa memuat ulang iframe.
-- Fullscreen, audio YouTube, giroskop, clipboard, picture-in-picture dan WebXR
-  tetap diberi izin pada iframe, sesuai dukungan browser.
+- dist/tour/index.htm adalah entry mesin untuk iframe. Jika dibuka langsung,
+  entry ini meneruskan ke React dengan query dan hash tetap utuh.
+- base Vite ./ mendukung hosting dalam subfolder, misalnya /arcadia-tour/.
+- Deep link media-index, media-name, yaw, pitch, fov, language dan skip-loading
+  tetap didukung. Nama spot yang memakai %20 tidak diubah menjadi +.
+- Marker internal atlas-shell=react menghubungkan iframe dengan React;
+  mode atlas-ui dari tahapan migrasi sebelumnya sudah dihapus.
 
-## Struktur
+## Konfigurasi dan struktur
 
-- src/: komponen React dan penghubung URL iframe.
-- build/legacy-tour.mjs: menyajikan mesin asli tanpa transformasi Vite saat
-  development, lalu menyalinnya ke dist/tour/ saat build.
-- scripts/verify-build.mjs: membandingkan seluruh aset mesin dengan hasil build.
-- tests/: pemeriksaan deep link, lifecycle listener, dan penyajian aset.
-- index.htm, script.js, script_general.js, lib/, media/, assets/, locale/:
-  sumber mesin yang dipertahankan.
+- tour-config.js: logo, sumber YouTube, URL peta, kontak marketing dan halaman brosur.
+- tour-bootstrap.js: mencatat progres/ready mesin sejak awal, menyerahkan dokumen
+  ke React dan menangani entry langsung. Tidak merender UI atau membuka video.
+- index.htm: container mesin dan placeholder startup. Curtain putih mencegah
+  kilatan panorama; sentinel promo menjaga gate awal sampai dialog React committed.
+- src/: seluruh komponen UI, penghubung URL dan pembaca AtlasTourBridge.
+- sidebar.css, live-map.css, promo-video.css, brochure-gallery.css dan tour-base.css:
+  stylesheet yang masih digunakan komponen React di dalam iframe.
+- build/legacy-tour.mjs: server aset mesin mentah saat development dan penyalinan
+  aset ke dist/tour/ saat build. Tambahkan aset root baru ke legacyEntries.
+- scripts/verify-build.mjs: membandingkan seluruh aset mesin dan memastikan
+  skrip renderer UI yang telah dihapus tidak ikut ke hasil build.
+- tests/: deep link, bootstrap, lifecycle, urutan loading/video, galeri, peta dan kontrol.
 
-Saat memperbarui panorama atau hotspot, edit sumber mesin seperti biasa dan
-jalankan build ulang. Jika menambahkan berkas JavaScript/CSS mesin baru pada
-root proyek, tambahkan juga namanya ke legacyEntries di build/legacy-tour.mjs.
-Folder media, assets, lib, dan locale disalin seluruhnya secara otomatis.
+Lima renderer UI lama (sidebar, peta live, promo, galeri dan preloader) telah
+dihapus dari sumber dan build. Markup dialog/peta duplikat dan mode migrasi lama
+juga dihapus. Data kalibrasi peta kini berada di src/live-map-model.mjs;
+tests/fixtures/map-calibration.json menyimpan referensi kalibrasi sebelumnya.
 
-## Sidebar React
+## Perilaku yang dipertahankan
 
-- src/TourSidebar.jsx mengelola drawer, accordion, daftar spot, status aktif,
-  logo dan tombol Jelajahi, Map Lokasi, E-Brosur, serta Hubungi Marketing.
-- src/tour-sidebar.mjs membaca AtlasTourManifest/AtlasTourBridge dan mengikuti
-  event mesin serta polling ringan untuk perpindahan melalui hotspot.
-- Sidebar memakai React portal ke root khusus di dokumen iframe yang sama origin. Ini
-  mempertahankan CSS, fokus modal, fullscreen, preloader dan urutan layer tur.
-- Cangkang menambahkan atlas-ui=react-preloader pada URL iframe. preloader.js
-  merekam progres/kesiapan mesin dan menyerahkan dokumen serta sumber video
-  kepada React sebelum skrip mesin selesai dimuat. Seluruh UI dikelola React.
-- Buka /tour/index.htm langsung tanpa parameter tersebut untuk sidebar lama.
-  Mulai Tur.cmd dan sumber index.htm juga tetap mendukung antarmuka lama.
-- Sidebar hanya menandai spot aktif setelah bridge mengonfirmasi panorama.
-  Drawer mobile menutup setelah navigasi diterima, mendukung Escape, backdrop,
-  pengembalian fokus dan pembatasan fokus keyboard saat terbuka.
-- Listener, timer dan portal dibersihkan ketika komponen dilepas. Render ulang
-  sidebar tidak mengubah src iframe atau menginisialisasi ulang player.
+- Loading 0–99%, 100% saat ready, jeda 180 ms lalu curtain slide up 760 ms.
+  Reduced motion, pemulihan 45 detik dan Muat ulang tetap tersedia di React.
+- Video dibuka setelah curtain hidden. Volume awal 50% dan unmute;
+  berakhir atau ditutup akan menghancurkan player sebelum gate sequence dilepas.
+  Planet preview tetap menjadi bagian sequence. Autoplay mengikuti izin browser.
+- UI tur inert selama loading, dan gesture React tidak diteruskan ke handler mesin.
+  Cleanup animasi/timeout/listener tidak memicu handoff kedua di StrictMode.
+- Galeri fullscreen memiliki navigasi, swipe, pinch zoom, drag, keyboard dan
+  thumbnail yang disembunyikan secara default di balik tombol Halaman.
+- Peta live collapsed secara default; koordinat, offset pin dan koreksi yaw tetap
+  sama. Marker mengikuti spot aktual; interior dipetakan ke gedungnya, aerial
+  tanpa marker. Heading melewati ±180 derajat lewat lintasan terpendek.
+- Audio dan giroskop menggunakan bridge mesin. Fullscreen memakai gesture tombol
+  dan fullscreenchange. Giroskop disembunyikan saat perangkat tidak mendukung.
 
-## Modal React
-
-- TourExperience menghubungkan sidebar dengan PromoVideoModal dan ExploreModal.
-  LocationMap dan BrochureGallery merender isi modal; dialog marketing dan
-  preview opsional ikut memakai host dialog React agar fungsi menu tetap utuh.
-- ModalDialog memakai dialog native dalam portal yang sama dengan panorama,
-  mempertahankan top layer, fullscreen, Escape, backdrop dan pengembalian fokus.
-  Root #atlas-react-ui menghentikan event UI sebelum mencapai handler body mesin.
-- Preloader menyimpan AtlasTourLoadingFinished sebelum event handoff supaya
-  video tetap dibuka setelah curtain selesai meskipun mount React terlambat.
-- Promo tetap mengunci AtlasTourPlaybackGate. YouTube dimuat saat dibuka,
-  disetel unmute dengan volume 50%, dan ditutup otomatis pada status ENDED.
-  Player dihancurkan sebelum gate dilepas; callback sesi lama diabaikan.
-- Galeri memakai state React untuk halaman, zoom 100–400%, thumbnail default
-  tersembunyi, status loading/error dan kontrol mengambang. Gesture mendukung
-  swipe, pinch zoom dan drag saat diperbesar; keyboard mendukung panah, +, -, 0.
-- Langsung membuka /tour/index.htm tanpa atlas-ui mempertahankan modal lama.
-  Mode atlas-ui=react-sidebar dari tahap kedua juga tetap didukung.
-- Mode atlas-ui=react-modals dari tahap ketiga tetap mempertahankan kontrol
-  dan peta versi lama; mode cangkang saat ini menggunakan React untuk semuanya.
-
-Player YouTube mematuhi kebijakan autoplay browser. Bila autoplay bersuara
-belum diizinkan, tombol Play bawaan tetap tersedia dan gate tur tetap terkunci
-sampai video ditutup atau selesai.
-
-## Peta live dan kontrol React
-
-- LiveMap.jsx mengelola status collapsed (default), lokasi aktif, pin tujuan,
-  marker, arah pandang dan feedback navigasi. Geometri, offset pin, koreksi yaw
-  dan SVG denah dipertahankan. Interior dipetakan ke gedungnya, aerial tanpa marker.
-- live-map-model.mjs mengikuti panorama aktual setiap 80 ms dan event mesin.
-  Peta collapsed tidak merender ulang hanya karena yaw berubah. Heading melintasi
-  ±180 derajat melalui lintasan terpendek. Polling dilewati saat dokumen tersembunyi.
-- PanoramaControls.jsx membaca mute dan giroskop dari AtlasTourBridge. Perubahan
-  dari video promosi atau engine ikut tercermin; tindakan tetap menggunakan
-  metode bridge yang sama, termasuk jalur izin giroskop bawaan mesin.
-- Fullscreen memanggil API browser dari gesture tombol dan mengikuti fullscreenchange,
-  termasuk keluar melalui Escape. Giroskop disembunyikan bila bridge belum mendukungnya.
-- Timer, listener dan notifikasi dibersihkan saat komponen dilepas. Root portal
-  mengisolasi gesture kontrol dari input panorama dan tetap tampil dalam fullscreen.
-- Berkas live-map.js dan sidebar.js tetap menyediakan fallback untuk tur langsung.
-  Dalam mode React penuh, markup dan polling peta/kontrol lama tidak dipasang.
-
-## Preloader dan curtain React
-
-- TourPreloader.jsx mengelola indikator 0–99%, 100% saat atlas-tour:ready,
-  pesan pemulihan setelah 45 detik, tombol Muat ulang dan curtain slide up.
-- preloader-model.mjs mempertahankan jeda 180 ms setelah frame 100%, animasi
-  760 ms dengan easing yang sama, dukungan reduced motion dan skip-loading.
-- Bootstrap kecil di preloader.js menyimpan AtlasTourLoadState sejak awal,
-  sehingga progres/ready sebelum mount React tidak hilang. Bootstrap tidak
-  menganimasikan curtain, membuka video atau melepas gate pemutaran.
-- Markup putih statis dipakai sampai curtain React masuk DOM. Penggantian
-  dilakukan sebelum paint, dan promo lama baru dihapus setelah dialog React
-  sudah committed agar gate awal mesin selalu melihat elemen video promosi.
-- Sesudah curtain benar-benar hidden, React mempublikasikan
-  atlas-tour:loading-finished tepat sekali dan video promosi dibuka.
-  Gate sequence tetap terkunci sampai video ditutup atau selesai diputar.
-- Selama loading/curtain, UI tur inert agar pointer dan keyboard tidak
-  membuka modal atau mengganti spot lebih awal. skip-loading menyembunyikan
-  curtain tetapi tetap menunggu ready sebelum video promosi.
-- Cleanup membatalkan frame, timeout dan animasi tanpa memicu handoff.
-  Tur langsung dan mode migrasi terdahulu tetap memakai preloader fallback.
+Saat memperbarui panorama/hotspot, edit sumber mesin lalu build ulang.
+script.js, script_general.js, lib/, media/, assets/ dan locale/ tetap menjadi
+sumber mesin; jangan memasukkan library 3DVista ke bundler React.

@@ -46,14 +46,14 @@ export function navigateFromSidebar(engine, index) {
 }
 
 // Attach as soon as the engine's DOM is ready, without waiting for external embeds.
-export function bindSidebarDocument(frame, onDocument) {
+export function bindTourDocument(frame, onDocument) {
   let attached = null;
   let timer;
   function inspect() {
     try {
       const document = frame.contentDocument;
       const engine = frame.contentWindow;
-      if (!document?.body || !(engine?.AtlasSidebarUI || engine?.AtlasReactUIReady) || document === attached) return;
+      if (!document?.body || !engine?.AtlasTourDocumentReady || document === attached) return;
       attached = document;
       clearInterval(timer);
       onDocument(document);

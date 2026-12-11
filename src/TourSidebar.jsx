@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupScenes, navigateFromSidebar, readTourSidebar, subscribeTourSidebar } from './tour-sidebar.mjs';
 import { SidebarIcon as Icon } from './sidebar-icons.jsx';
-
-// UI gestures must not reach the player's document-level gesture handlers.
-const stopTourGesture = event => event.stopPropagation();
-const isolatedGestures = {
-  onClick: stopTourGesture, onPointerDown: stopTourGesture, onPointerUp: stopTourGesture,
-  onMouseDown: stopTourGesture, onMouseUp: stopTourGesture,
-  onTouchStart: stopTourGesture, onTouchEnd: stopTourGesture,
-};
+import { isolatedPointerGestures as isolatedGestures } from './ui-gestures.mjs';
 
 export function TourSidebar({ engine, onExplore }) {
   const config = engine.ATLAS_TOUR_CONFIG || {};

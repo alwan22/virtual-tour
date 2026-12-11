@@ -14,8 +14,7 @@ export function TourExperience({ engine }) {
   useLayoutEffect(() => {
     // React has committed replacement dialogs, so the engine always sees a
     // promo element and keeps its existing initial playback gate engaged.
-    engine.AtlasLegacyLoadingUI?.promo?.remove();
-    engine.AtlasLegacyLoadingUI?.map?.remove();
+    engine.AtlasTourBootstrap?.promoGate?.remove();
   }, [engine]);
   const open = useCallback(kind => {
     if (!engine.AtlasTourLoadingFinished) return;
