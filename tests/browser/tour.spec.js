@@ -27,7 +27,7 @@ test('production entry preserves loading, promo gate, 50% volume and end-to-tour
   expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height);
   await engine.evaluate(()=>window.__youtubeTest.ended());
   await expect(ui(page).locator('#promo-video-dialog')).not.toBeVisible();
-  expect(await engine.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(false);
+  await expect.poll(()=>engine.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(false);
   expect(await engine.evaluate(()=>window.__youtubeTest.calls.filter(call=>call[0]==='destroy').length)).toBe(1);
   await expect(ui(page).locator('#live-map-toggle')).toHaveAttribute('aria-expanded','false');
   await expect(ui(page).locator('#live-map-toggle')).toContainText('Entrance');
@@ -77,6 +77,7 @@ test('brochure navigation, zoom, thumbnails, escape and map remain usable', asyn
   await expect(ui(page).locator('.brochure-counter')).toHaveText('3 / 3');
   await ui(page).getByRole('button',{name:'Tutup e-brosur'}).press('Escape');
   await expect(ui(page).locator('#ql-explore-dialog')).not.toBeVisible();
+  await expect(ui(page).locator('.brochure-gallery')).not.toBeAttached();
   await openMenu(page,'Map Lokasi');
   await expect(ui(page).getByRole('link',{name:'Buka di Google Maps ↗'})).toHaveAttribute('href',/google.com\/maps/);
   await expect(ui(page).frameLocator('.ql-location-map').getByText('Peta lokasi uji')).toBeVisible();

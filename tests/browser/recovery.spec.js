@@ -37,7 +37,7 @@ test('YouTube failure keeps the gate blocked until the user continues', async ({
   expect(await engine.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(true);
   await ui(page).getByRole('button',{name:'Lanjutkan tur',exact:true}).click();
   await expect(ui(page).locator('#promo-video-dialog')).not.toBeVisible();
-  expect(await engine.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(false);
+  await expect.poll(()=>engine.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(false);
 });
 
 test('stalled YouTube API times out and a fresh retry can play', async ({page}) => {
