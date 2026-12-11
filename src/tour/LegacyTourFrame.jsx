@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { createTourUrl } from './tour-url.mjs';
 import { bindTourFrame } from './frame-session.mjs';
 import { bindTourDocument } from './document-session.mjs';
@@ -34,7 +34,12 @@ export function LegacyTourFrame() {
       target.id = 'atlas-react-ui';
       document.body.appendChild(target);
       setPortalTarget(target);
-    }, { onPending: armRecovery });
+    }, {
+      onPending: armRecovery,
+      // WindowProxy survives iframe navigation; deferred cleanup would otherwise
+      // cancel old timer IDs against the new document's timer registry.
+      onPageHide: () => flushSync(() => setPortalTarget(null)),
+    });
     return () => { window.clearTimeout(timer); detachSidebar(); detachSession(); target?.remove(); };
   }, [attempt]);
 

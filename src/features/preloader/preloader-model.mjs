@@ -43,8 +43,8 @@ export function runCurtain(engine, element, onExited) {
   });
   return () => {
     disposed = true;
-    engine.cancelAnimationFrame(frame);
-    engine.clearTimeout(timer);
+    if (frame != null) engine.cancelAnimationFrame(frame);
+    if (timer != null) engine.clearTimeout(timer);
     animation?.cancel();
   };
 }

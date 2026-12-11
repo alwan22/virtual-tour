@@ -7,8 +7,13 @@ permissions:
   contents: read
 jobs:
   test:
+    name: Browser regression (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile, mobile-landscape]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,12 +22,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps chromium --no-shell
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+        timeout-minutes: 20
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: browser-failure-report
+          name: browser-failure-report-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/

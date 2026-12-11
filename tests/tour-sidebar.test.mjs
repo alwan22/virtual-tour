@@ -99,3 +99,19 @@ test('portal reattaches after iframe reload before the new window load event', t
   dispose();nextEngine.dispatchEvent(new Event('pagehide'));t.mock.timers.tick(100);
   assert.equal(documents.length,2);
 });
+
+test('pagehide disposes the old portal before polling and can reattach a restored document', t => {
+  t.mock.timers.enable({apis:['setInterval']});
+  const frame=new EventTarget();const engine=new EventTarget();engine.AtlasTourDocumentReady=true;
+  const document={body:{}};frame.contentWindow=engine;frame.contentDocument=document;
+  const order=[],documents=[];
+  const dispose=bindTourDocument(frame,doc=>documents.push(doc),{
+    onPending:()=>order.push('pending'),
+    onPageHide:()=>{assert.equal(frame.contentDocument,document);order.push('dispose');},
+  });
+  order.length=0;engine.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(order,['dispose','pending']);
+  t.mock.timers.tick(100);assert.equal(documents.length,2);
+  dispose();engine.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(order,['dispose','pending']);
+});

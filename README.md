@@ -134,8 +134,9 @@ menjalankan preview khusus di port 4183. Matikan proses lain pada port tersebut
 sebelum pengujian. Setelah selesai, build kembali dengan npm run build untuk
 menghasilkan dist/ dengan base relatif standar sebelum diunggah ke hosting.
 
-Skenario berjalan pada Chromium dengan viewport desktop, mobile portrait dan
-landscape. Mesin 3DVista, media, bridge dan bundle React menggunakan berkas asli.
+Skenario berjalan pada Chromium lengkap dengan channel chromium (mode headless
+terpadu), dengan viewport desktop, mobile portrait dan landscape. Konfigurasi
+browser: https://playwright.dev/docs/browsers#chromium-new-headless-mode. Mesin 3DVista, media, bridge dan bundle React menggunakan berkas asli.
 YouTube API/embed dan Google Maps digantikan fixture jaringan supaya hasil
 berulang dan tidak memutar video eksternal selama tes. Suite memeriksa urutan
 loading/promo, gate sequence, volume 50%, penutupan saat ENDED, deep link,
@@ -146,7 +147,13 @@ autoplay browser, atau ketersediaan layanan eksternal di hosting sebenarnya.
 Laporan tersedia melalui npm run test:e2e:report. Trace dan screenshot disimpan
 saat kegagalan di test-results/; direktori hasil tes tidak dimasukkan Git.
 Workflow .github/workflows/test.yml menjalankan unit test dan matriks browser
-pada pull request serta push ke main, lalu menyimpan laporan jika gagal.
+pada pull request serta push ke main. Setiap viewport berjalan dalam job terpisah
+agar seluruh 30 skenario tidak berebut satu batas waktu job. Langkah browser
+memiliki batas 20 menit dalam job 25 menit, menyisakan waktu untuk menyimpan
+laporan kegagalan per viewport. Batas per tes tetap 60 detik dan
+penantian assertion 15 detik; assertion serta seluruh cakupan skenario
+tetap sama. Reporter GitHub menerbitkan anotasi kegagalan
+langsung ke check CI; trace dan screenshot tetap tersedia sebagai artefak.
 
 ## Pemulihan kegagalan
 

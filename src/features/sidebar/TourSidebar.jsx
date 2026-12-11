@@ -105,7 +105,7 @@ export function TourSidebar({ engine, onExplore }) {
     };
     dialogs.forEach(dialog => dialog.addEventListener('close', restore));
     return () => {
-      engine.cancelAnimationFrame(focusFrame);
+      if (focusFrame != null) engine.cancelAnimationFrame(focusFrame);
       dialogs.forEach(dialog => dialog.removeEventListener('close', restore));
     };
   }, [engine, mobile]);

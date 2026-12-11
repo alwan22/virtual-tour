@@ -18,6 +18,7 @@ test('unavailable engine document can be retried without losing its deep link', 
 });
 
 test('skip-loading still offers recovery when the engine never becomes ready', async ({page}) => {
+  const errors=[];page.on('pageerror', error=>errors.push(error.message));
   await externalServices(page);await page.clock.install();
   let blocked=true;
   await page.route('**/tour/script.js?**',route=>blocked ? route.abort() : route.continue());

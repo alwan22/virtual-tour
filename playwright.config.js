@@ -7,10 +7,11 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [['list'], ['html', { open: 'never' }], ...(process.env.CI ? [['github']] : [])],
   use: {
     baseURL: 'http://127.0.0.1:4183/arcadia/',
-    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
+    // Match Chrome's unified headless mode for the real WebGL panorama.
+    channel: process.env.PLAYWRIGHT_CHANNEL || 'chromium',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
