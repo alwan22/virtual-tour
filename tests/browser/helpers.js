@@ -28,8 +28,14 @@ export async function engineFrame(page) {
 }
 export async function openTour(page, path = './?skip-loading') {
   await page.goto(path);
+  const frame=await engineFrame(page);
+  // Initial panorama decoding is a distinct phase from opening the modal.
+  // Match the application's 45s loading-recovery window, without sleeping.
+  await expect.poll(()=>frame.evaluate(()=>Boolean(window.AtlasTourLoadState?.ready)), {
+    timeout:45000, message:'Panorama must become ready before the promo handoff',
+  }).toBe(true);
   await expect(ui(page).getByRole('dialog', { name: 'Video promosi Atlas Arcadia', exact: true })).toBeVisible();
-  return engineFrame(page);
+  return frame;
 }
 async function dismissMotionNotice(page) {
   const frame=page.frames().find(frame=>/\/tour\/index\.htm/.test(frame.url()));
@@ -40,6 +46,8 @@ async function dismissMotionNotice(page) {
 export async function closePromo(page) {
   await ui(page).getByRole('button', {name:'Tutup video dan lanjutkan tur',exact:true}).click();
   await expect(ui(page).getByRole('dialog', {name:'Video promosi Atlas Arcadia',exact:true})).not.toBeVisible();
+  const frame=await engineFrame(page);
+  await expect.poll(()=>frame.evaluate(()=>window.AtlasTourPlaybackGate.isBlocked())).toBe(false);
 }
 export async function openMenu(page, name) {
   await dismissMotionNotice(page);

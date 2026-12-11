@@ -150,9 +150,11 @@ Workflow .github/workflows/test.yml menjalankan unit test dan matriks browser
 pada pull request serta push ke main. Setiap viewport berjalan dalam job terpisah
 agar seluruh 30 skenario tidak berebut satu batas waktu job. Langkah browser
 memiliki batas 20 menit dalam job 25 menit, menyisakan waktu untuk menyimpan
-laporan kegagalan per viewport. Batas per tes tetap 60 detik dan
-penantian assertion 15 detik; assertion serta seluruh cakupan skenario
-tetap sama. Reporter GitHub menerbitkan anotasi kegagalan
+laporan kegagalan per viewport. Skenario bertahap memiliki batas total 120 detik di CI
+(60 detik lokal), sedangkan assertion interaksi tetap 15 detik. Helper pembukaan
+menunggu panorama ready secara eksplisit hingga batas pemulihan aplikasi
+45 detik sebelum memeriksa modal. CI gagal jika ada tes flaky, walaupun retry
+berhasil; seluruh assertion dan cakupan skenario dipertahankan. Reporter GitHub menerbitkan anotasi kegagalan
 langsung ke check CI; trace dan screenshot tetap tersedia sebagai artefak.
 
 ## Pemulihan kegagalan

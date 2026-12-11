@@ -1,11 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
-  timeout: 60000,
+  // CI uses software WebGL; multi-stage recovery scenarios can exceed one minute.
+  timeout: process.env.CI ? 120000 : 60000,
   expect: { timeout: 15000 },
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
+  failOnFlakyTests: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }], ...(process.env.CI ? [['github']] : [])],
   use: {
